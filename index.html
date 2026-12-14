@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monesa — your gaming portfolio in one dashboard</title>
+<meta name="claude:search" content="Mobile landing page for Monesa, an e-wallet app that gathers balances, games, promotions and live odds from licensed casino and sportsbook accounts. Dark page with a hero, an animated phone carousel of app screens, an auto-playing how-it-works card, two switchable category cards, a security accordion and a footer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&family=Inter:wght@300;400;500&family=Red+Hat+Display:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============ 1. TOKENS — из коллекции переменных Figma «Monesa Site» (mode: Dark) ============ */
+:root{
+  color-scheme:dark;
+  /* color */
+  --color-bg-ink:#0a0a0a;            /* фон страницы (Figma: экран #0a0a0a; ink #080719 — фон экрана устройства) */
+  --color-bg-device:#080719;
+  --color-bg-header:rgb(22 24 52 / .42);
+  --color-glass-fill:rgb(255 255 255 / .04);
+  --color-glass-fill-strong:rgb(255 255 255 / .08);
+  --color-glass-edge:rgb(255 255 255 / .16);
+  --color-line:rgb(255 255 255 / .10);
+  --color-text-primary:#ffffff;
+  --color-text-muted:#a6a6a6;
+  --color-text-eyebrow:#848484;
+  --color-text-on-light:#080719;
+  --color-accent-ice:#ddf3ff;
+  --color-accent-sky:#73b3fb;
+  --color-accent-orchid:#c59bff;
+  --color-surface-light:#ffffff;
+  --gradient-text:linear-gradient(90deg,var(--color-accent-ice) 0%,var(--color-accent-sky) 45%,var(--color-accent-orchid) 100%);
+  --gradient-title:linear-gradient(90deg,#ddf3ff 0%,#489eff 45%,#ca70eb 100%);
+  /* space */
+  --space-4:4px;--space-8:8px;--space-12:12px;--space-16:16px;--space-20:20px;--space-24:24px;--space-32:32px;--space-40:40px;--space-48:48px;--space-64:64px;
+  /* radius */
+  --radius-sm:12px;--radius-md:16px;--radius-lg:22px;--radius-xl:26px;--radius-card:24px;--radius-full:999px;
+  /* typography — текстовые стили Figma */
+  --font-display:"Red Hat Display",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"Geist Mono",ui-monospace,monospace;
+  --type-h1:700 36px/40px var(--font-display);      /* Display/H1 (hero) */
+  --type-h2:700 29px/34px var(--font-display);      /* Display/H2 */
+  --type-h3:700 21px/26px var(--font-display);      /* Display/H3 */
+  --type-card-title:700 18px/24px var(--font-display);
+  --type-step-title:700 16px/24px var(--font-display);
+  --type-body-l:300 14px/22px var(--font-body);     /* Body/L */
+  --type-body-m:400 14px/20px var(--font-body);     /* Body/M */
+  --type-body-s:300 12px/19px var(--font-body);     /* Body/S */
+  --type-label-button:500 16px/20px var(--font-body);
+  --type-label-tab:500 15px/20px var(--font-body);
+  --type-eyebrow:400 11px/16px var(--font-mono);    /* Mono/Eyebrow */
+  /* motion */
+  --ease-out:cubic-bezier(.2,.7,.2,1);
+  --dur-fast:200ms;--dur-base:400ms;--dur-slow:700ms;
+  /* layout */
+  --page-max:480px;--gutter:var(--space-24);--head:56px;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;background:#000}
+body{margin:0;background:#000;color:var(--color-text-primary);font:var(--type-body-m);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--color-accent-sky);outline-offset:3px;border-radius:8px}
+.page{max-width:var(--page-max);margin:0 auto;background:var(--color-bg-ink);position:relative;overflow:clip}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ============ 2. ATOMS ============ */
+/* Eyebrow */
+.eyebrow{font:var(--type-eyebrow);letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-eyebrow);margin:0}
+/* Heading */
+.heading-h2{font:var(--type-h2);letter-spacing:-.5px;margin:0}
+.text-gradient{background:var(--gradient-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.text-gradient--title{background-image:var(--gradient-title)}
+/* Glass surface (fill + gradient edge, как «Кромка · обводка и свечение») */
+.glass{position:relative;background:var(--color-glass-fill);border-radius:var(--radius-lg)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(155deg,rgb(255 255 255 / .36),rgb(255 255 255 / .12) 30%,rgb(255 255 255 / .12) 70%,rgb(255 255 255 / .2));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+/* Button */
+.button{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-8);min-height:44px;border-radius:var(--radius-full);font:var(--type-label-button);transition:transform var(--dur-fast) var(--ease-out),background-color var(--dur-fast) var(--ease-out)}
+.button:active{transform:scale(.97)}
+.button--primary{background:var(--color-surface-light);color:var(--color-text-on-light)}
+.button--primary:hover{background:#e9ecf5}
+.button--glass{background:rgb(255 255 255 / .12);border:.5px solid rgb(255 255 255 / .12);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.button--glass:hover{background:rgb(255 255 255 / .18)}
+.button--icon{width:52px;height:52px;flex:none}
+/* Tab (component Tab: State=Default / Active) */
+.tab{flex:none;padding:var(--space-12) var(--space-16);border-radius:var(--radius-full);font:var(--type-label-tab);white-space:nowrap;
+  background:var(--color-glass-fill-strong);box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .12),inset 0 1px 0 rgb(255 255 255 / .16);
+  transition:background-color var(--dur-base) var(--ease-out),color var(--dur-base) var(--ease-out)}
+.tab:hover{background:rgb(255 255 255 / .14)}
+.tab[aria-selected="true"]{background:var(--color-surface-light);color:var(--color-text-on-light);box-shadow:none}
+/* Badge (component Badge: type=casino, size=md) */
+.badge{display:inline-grid;place-items:center;min-width:37px;height:26px;padding:0 10px;border-radius:var(--radius-sm);background:rgb(0 0 0 / .35);font:700 12px/1 var(--font-display);color:#e9e9e9}
+/* Pagination dots */
+.dots{display:flex;gap:var(--space-4)}
+.dots button{width:6px;height:6px;border-radius:50%;background:rgb(255 255 255 / .3);position:relative;transition:background-color var(--dur-base) var(--ease-out),transform var(--dur-base) var(--ease-out)}
+.dots button::after{content:"";position:absolute;inset:-19px -2px}   /* 44px зона тапа */
+.dots button[aria-current="true"]{background:#fff}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ============ ORGANISM: Header ============ -->
+<style>
+.header{position:sticky;top:0;z-index:50}
+.header__inner{display:flex;align-items:center;justify-content:space-between;min-height:var(--head);padding:calc(var(--space-8) + env(safe-area-inset-top)) var(--space-16) var(--space-8);border-radius:0 0 32px 32px;
+  background:linear-gradient(180deg,rgb(183 230 255 / 0),rgb(183 230 255 / .04) 47%,rgb(183 230 255 / .12));-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+  box-shadow:inset 0 -1px 0 rgb(255 255 255 / .2)}
+.header__inner{transition:background-color var(--dur-base) var(--ease-out),box-shadow var(--dur-base) var(--ease-out)}
+.header.is-scrolled .header__inner{background-color:rgb(10 10 16 / .62);box-shadow:inset 0 -1px 0 rgb(255 255 255 / .14),0 8px 24px rgb(0 0 0 / .35)}
+.header__logo img{width:115px;height:auto}
+.icon-button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.icon-button img{width:40px;height:40px}
+.menu{position:absolute;left:var(--space-16);right:var(--space-16);top:calc(var(--head) + 8px);padding:var(--space-8);border-radius:var(--radius-lg);background:rgb(20 22 40 / .86);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+  opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out)}
+.menu.is-open{opacity:1;transform:none;pointer-events:auto}
+.menu a{display:flex;align-items:center;min-height:48px;padding:0 var(--space-16);border-radius:var(--radius-md);font:var(--type-label-button)}
+.menu a:hover{background:var(--color-glass-fill-strong)}
+</style>
+<header class="header">
+  <div class="header__inner">
+    <a class="header__logo" href="#top" aria-label="Monesa — home"><img src="assets/img/logo.png" alt="Monesa" width="115" height="27"></a>
+    <button class="icon-button" id="menuToggle" aria-expanded="false" aria-controls="siteMenu" aria-label="Open menu"><img src="assets/icons/menu.svg" alt=""></button>
+  </div>
+  <nav class="menu glass" id="siteMenu" aria-label="Site">
+    <a href="#features">Core features</a>
+    <a href="#how">How it works</a>
+    <a href="#inside">What's inside</a>
+    <a href="#security">Security</a>
+    <a href="#contact">Contact us</a>
+  </nav>
+</header>
+
+<!-- ============ ORGANISM: Hero ============ -->
+<style>
+.hero{position:relative;margin-top:calc(var(--head) * -1);padding:0 var(--gutter);text-align:center}
+.hero__media{position:relative;height:736px;margin:0 calc(var(--gutter) * -1)}
+.hero__media{overflow:hidden}
+.hero__media video,.hero__media img{position:absolute;left:50%;top:0;width:120%;height:100%;transform:translateX(-50%);object-fit:cover;object-position:50% 50%;background:#000}
+.hero__media::after{content:"";position:absolute;left:0;right:0;top:470px;height:314px;z-index:1;background:linear-gradient(180deg,rgb(10 10 10 / 0),var(--color-bg-ink) 85%)}
+.hero__content{position:relative;z-index:2;margin-top:-240px;display:grid;gap:var(--space-32);justify-items:center}
+.hero__title{font:var(--type-h1);letter-spacing:-.6px;margin:0}
+.hero__title strong{font-weight:800}
+.hero__text{font:var(--type-body-l);color:var(--color-text-muted);max-width:330px;margin:0}
+.hero__actions{display:flex;gap:var(--space-16);width:100%}
+.store-button{flex:1;height:52px;border:1px solid rgb(255 255 255 / .12)}
+.store-button img{width:124px;height:40px}
+.hero .button--icon svg{width:24px;height:24px}
+.reveal{animation:rise var(--dur-slow) var(--ease-out) both}
+.reveal--2{animation-delay:80ms}.reveal--3{animation-delay:160ms}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+</style>
+<section class="hero" id="top">
+  <div class="hero__media">
+    <video id="heroVideo" muted playsinline preload="auto" poster="assets/img/hero-poster.webp" aria-hidden="true"></video>
+  </div>
+  <div class="hero__content">
+    <h1 class="hero__title reveal">Your gaming portfolio<br><strong class="text-gradient">in one dashboard</strong></h1>
+    <p class="hero__text reveal reveal--2">Balances, games, promotions and live odds from every licensed account — in one secure wallet.</p>
+    <div class="hero__actions reveal reveal--3">
+      <a class="button button--primary store-button" href="#" aria-label="Download on the App Store"><img src="assets/img/app-store.webp" alt="" width="124" height="40"></a>
+      <a class="button button--glass button--icon" href="#features" aria-label="See how the app works">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.25" stroke="#fff" stroke-width="1.5"/><path d="M10.2 8.9v6.2l5-3.1-5-3.1Z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ORGANISM: Core features (pinned, scroll-driven phone scenes) ============ -->
+<style>
+.features{position:relative;padding:var(--space-48) 0 0}
+.features .section-head{padding:0 var(--gutter);margin-bottom:var(--space-16)}
+.section-head{display:grid;gap:var(--space-8);margin-bottom:var(--space-40)}
+.section-head .heading-h2{max-width:260px}
+/* pin: высота = длина прокрутки, внутри sticky-сцена */
+.pin{position:relative;height:calc(var(--pin-steps, 5) * 78svh + 100svh)}
+.pin__inner{position:sticky;top:var(--head);height:calc(100svh - var(--head));display:flex;flex-direction:column;padding:var(--space-8) 0 var(--space-16);overflow:hidden}
+/* фон: свечение + градиент (Lighten, как в макете) + искры */
+.glow{position:absolute;inset:0;pointer-events:none;z-index:0;
+  -webkit-mask:linear-gradient(180deg,transparent 0%,#000 22%,#000 72%,transparent 92%);mask:linear-gradient(180deg,transparent 0%,#000 22%,#000 72%,transparent 92%)}
+.glow__base{position:absolute;inset:0;mix-blend-mode:lighten;
+  background:linear-gradient(180deg,#02090c 0%,#020e18 20%,#051625 42%,#08243b 62%,#0c3a51 82%,#104a61 100%)}
+.glow__ellipse{position:absolute;left:50%;width:min(321px,80%);height:253px;border-radius:50%;opacity:.85;transform:translate(-50%,-50%)}
+.glow__ellipse--blue{background:#367ff7;filter:blur(120px);top:var(--glow-y,62%)}
+.glow__ellipse--violet{background:#8c2eff;filter:blur(70px);top:var(--glow-y,62%);animation:breathe 9s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.6;transform:translate(-50%,-50%) scale(1.08)}}
+.sparks{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen}
+/* слайды */
+.slides{position:relative;z-index:1;flex:1;min-height:0;overflow:hidden}
+.slides__track{display:flex;height:100%;transition:transform 750ms var(--ease-out)}
+.slide{flex:0 0 100%;height:100%;display:flex;flex-direction:column;padding:0 var(--gutter)}
+.slide__text{min-height:96px;transition:opacity var(--dur-base) var(--ease-out),transform var(--dur-base) var(--ease-out)}
+.slide:not(.is-active) .slide__text{opacity:0;transform:translateY(8px)}
+.slide__title{font:var(--type-h3);letter-spacing:-.3px;margin:0 0 var(--space-8)}
+.slide__desc{font:var(--type-body-l);color:var(--color-text-muted);margin:0;max-width:342px}
+.slide__art{flex:1;min-height:0;display:grid;place-items:center;padding:var(--space-16) 0 var(--space-24);transition:opacity 600ms var(--ease-out)}
+.slide:not(.is-active) .slide__art{opacity:.25}
+/* Molecule: Phone (realistic frame from Figma mockup) */
+.phone3d{height:min(100%,560px);aspect-ratio:532/1100;position:relative}
+.phone3d::after{content:"";position:absolute;left:10%;right:10%;bottom:-3%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0 / .75),transparent);filter:blur(6px);z-index:-1}
+.phone{position:relative;width:100%;height:100%}
+.phone__frame{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.screen{position:absolute;left:4.089%;top:1.696%;width:91.589%;height:96.495%;overflow:hidden;border-radius:13.78% / 6.33%;background:#0a0a0a;container-type:inline-size;isolation:isolate;z-index:1}
+.screen::after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,rgb(255 255 255 / .1) 0%,rgb(255 255 255 / 0) 32%,rgb(255 255 255 / 0) 70%,rgb(255 255 255 / .05) 100%)}
+.screen__island{position:absolute;left:50%;top:1.45%;width:30.5%;height:3.85%;border-radius:999px;background:#000;transform:translateX(-50%);z-index:19}
+/* слои сцены — всё в долях экрана 393×852 */
+.screen img{display:block;width:100%;max-width:none}
+.layer{position:absolute;left:0;top:0;width:100%;will-change:transform,opacity}
+.layer--full{height:100%}
+.fade{transition:opacity 500ms var(--ease-out)}
+.slide-up{transition:transform 620ms cubic-bezier(.2,.8,.2,1)}
+.scroll{transition:transform var(--scroll-ms,2600ms) cubic-bezier(.45,.05,.25,1)}
+.backdrop{position:absolute;inset:0;background:rgb(8 8 10 / .55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;z-index:5;transition:opacity 500ms var(--ease-out)}
+.sheet{position:absolute;left:0;width:100%;z-index:6;transform:translateY(110%)}
+.fix-top,.fix-bottom{position:absolute;left:0;width:100%;overflow:hidden;z-index:4}
+.fix-top{top:0}.fix-bottom{bottom:0}
+.fix-bottom img{position:absolute;left:0;bottom:0}
+.amount{position:absolute;z-index:7;display:flex;align-items:center;justify-content:center;background:#1d1d1d;font:600 12.2cqw/1 var(--font-body);letter-spacing:-.02em;color:#fff;opacity:0}
+.amount i{font-style:normal;color:#6d6d73}
+.amount b{width:2px;height:.9em;margin-left:2px;background:#3d8bff;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.screen .toast{position:absolute;left:5.1%;top:6.9%;width:89.8%;z-index:8;border-radius:6.1cqw;-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);opacity:0;transform:translateY(-140%);transition:transform 600ms cubic-bezier(.2,.8,.2,1),opacity 400ms var(--ease-out)}
+.screen .toast.is-on{opacity:1;transform:none}
+.tap{position:absolute;z-index:15;width:9cqw;height:9cqw;margin:-4.5cqw 0 0 -4.5cqw;border-radius:50%;background:rgb(255 255 255 / .85);box-shadow:0 0 0 2cqw rgb(255 255 255 / .22),0 0 6cqw rgb(255 255 255 / .55);opacity:0;pointer-events:none}
+.tap.is-on{animation:tap 650ms var(--ease-out) both}
+.tap.is-drag{opacity:1;animation:none;transition:left 480ms cubic-bezier(.3,.7,.3,1),opacity 220ms var(--ease-out)}
+.navbar{position:absolute!important;left:0;bottom:0;width:100%;z-index:5;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.wstack{position:absolute;left:0;top:0;width:100%;z-index:3;overflow:hidden;background:#0a0a0a;-webkit-mask-image:linear-gradient(180deg,#000 96%,transparent);mask-image:linear-gradient(180deg,#000 96%,transparent)}
+.wstack img{position:absolute;left:0;top:0;width:100%;transition:opacity 750ms cubic-bezier(0,0,.2,1),transform 750ms cubic-bezier(0,0,.2,1)}
+@keyframes tap{0%{opacity:0;transform:scale(.5)}30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
+/* progress + tabs */
+.features__controls{position:relative;z-index:1;padding:0 var(--gutter)}
+.progress{display:flex;gap:var(--space-8)}
+.progress button{flex:1;height:20px;display:flex;align-items:center}
+.progress span{display:block;width:100%;height:3px;border-radius:2px;background:var(--color-line);overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--color-accent-ice),var(--color-accent-sky),var(--color-accent-orchid));transform-origin:left;transform:scaleX(var(--f,0))}
+.tabs{display:flex;gap:var(--space-8);overflow-x:auto;margin:var(--space-12) calc(var(--gutter) * -1) 0;padding:0 var(--gutter) 2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:reduce){.pin{height:auto}.pin__inner{position:relative;top:0;height:min(820px,100svh)}}
+</style>
+<section class="features" id="features" aria-labelledby="featuresTitle">
+  <div class="section-head">
+    <p class="eyebrow">Core features</p>
+    <h2 class="heading-h2" id="featuresTitle">Everything you play, in <span class="text-gradient">one app</span></h2>
+  </div>
+  <div class="pin" id="pin">
+    <div class="pin__inner">
+      <div class="glow" aria-hidden="true">
+        <div class="glow__ellipse glow__ellipse--blue"></div>
+        <div class="glow__ellipse glow__ellipse--violet"></div>
+        <div class="glow__base"></div>
+        <canvas class="sparks" id="sparks"></canvas>
+      </div>
+      <div class="slides" aria-roledescription="carousel" aria-label="Core features">
+        <div class="slides__track" id="track"></div>
+      </div>
+      <div class="features__controls">
+        <div class="progress" id="progress"></div>
+        <div class="tabs" role="tablist" aria-label="Features" id="tabs"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ORGANISM: How it works (Main_card) ============ -->
+<style>
+.how{padding:var(--space-48) var(--gutter) 0}
+.how .section-head{gap:var(--space-16);margin-bottom:var(--space-16)}
+.step-card{position:relative;height:174px;outline:none}
+.step-card__surface{position:absolute;inset:14px 0 0;border-radius:var(--radius-card);background:var(--color-glass-fill);overflow:hidden}
+.step-card__surface.glass{position:absolute}
+.step-card__bg{position:absolute;right:0;top:.5px;width:251px;height:159px;object-fit:cover;transition:opacity 600ms var(--ease-out),transform 650ms cubic-bezier(.3,.7,.2,1)}
+.step-card__char{position:absolute;right:0;top:0;width:179px;height:173px;object-fit:contain;object-position:right bottom;border-radius:0 0 24px 0;transition:opacity 600ms var(--ease-out),transform 700ms var(--ease-out)}
+.step-card__char:not(.is-active),.step-card__bg:not(.is-active){opacity:0;transform:translateX(70px)}
+.step-card__char.is-prev,.step-card__bg.is-prev{transform:translateX(-90px)}
+.step-card__badge{position:absolute;left:21px;top:33px}
+.step-card__text{position:absolute;left:21px;top:67px;width:232px}
+.step-card__title{font:var(--type-step-title);letter-spacing:-.2px;margin:0 0 6px}
+.step-card__desc{font:var(--type-body-m);color:var(--color-text-muted);margin:0}
+.step-card__text.is-swap,.step-card__badge.is-swap{animation:slide-in 550ms cubic-bezier(.3,.7,.2,1)}
+.step-card__text.is-swap-back,.step-card__badge.is-swap-back{animation:slide-in-back 550ms cubic-bezier(.3,.7,.2,1)}
+@keyframes slide-in{from{opacity:0;transform:translateX(40px)}}
+@keyframes slide-in-back{from{opacity:0;transform:translateX(-40px)}}
+.step-card{touch-action:pan-y;cursor:grab}
+.swipe-hint{position:absolute;z-index:6;top:110px;left:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgb(255 255 255 / .85);box-shadow:0 0 0 7px rgb(255 255 255 / .2),0 0 20px rgb(255 255 255 / .5);opacity:0;pointer-events:none}
+.swipe-hint.is-on{animation:swipe-hint 700ms cubic-bezier(.3,.7,.3,1) both}
+@keyframes swipe-hint{0%{opacity:0;transform:translateX(330px) scale(.7)}20%{opacity:1;transform:translateX(310px) scale(1)}85%{opacity:1;transform:translateX(150px) scale(1)}100%{opacity:0;transform:translateX(130px) scale(.8)}}
+.step-card .dots{position:absolute;left:21px;top:147px}
+</style>
+<section class="how" id="how" aria-labelledby="howTitle">
+  <div class="section-head">
+    <p class="eyebrow">Process</p>
+    <h2 class="heading-h2 text-gradient text-gradient--title" id="howTitle">How it works</h2>
+  </div>
+  <div class="step-card" id="stepCard" tabindex="0" aria-roledescription="carousel" aria-label="Steps">
+    <div class="step-card__surface glass" style="border-radius:var(--radius-card)">
+      <div id="stepBgs"></div>
+    </div>
+    <div id="stepChars"></div>
+    <span class="badge step-card__badge" id="stepBadge">01</span>
+    <div class="step-card__text" id="stepText" aria-live="polite"><h3 class="step-card__title" id="stepTitle"></h3><p class="step-card__desc" id="stepDesc"></p></div>
+    <div class="dots" id="stepDots" role="tablist" aria-label="Choose step"></div>
+    <span class="swipe-hint" id="swipeHint" aria-hidden="true"></span>
+  </div>
+</section>
+
+<!-- ============ ORGANISM: What's inside (Top Sport Events / Live Casino) ============ -->
+<style>
+.inside{padding:var(--space-48) var(--gutter) 0}
+.inside .section-head{margin-bottom:var(--space-16)}
+.choice{position:relative;height:397px}
+.choice-card{position:absolute;left:0;top:0;width:276px;height:397px;border-radius:var(--radius-card);overflow:hidden;text-align:left;
+  transition:transform var(--dur-slow) var(--ease-out),clip-path var(--dur-slow) var(--ease-out),box-shadow var(--dur-slow) var(--ease-out),filter var(--dur-slow) var(--ease-out)}
+.choice-card.is-open{z-index:2;transform:none;clip-path:inset(0 0 0 0 round 24px);box-shadow:4px 4px 12px rgb(0 0 0 / .35);cursor:default}
+.choice-card.is-closed{z-index:1;transform:translateX(116px);clip-path:inset(24px 0 24px 0 round 24px)}
+.choice-card.is-closed:hover{filter:brightness(1.08)}
+.choice-card__bg{position:absolute;inset:0;background:var(--bg)}
+.choice-card__glow{position:absolute;width:174px;height:200px;left:47px;top:230px;border-radius:50%;background:var(--glow);filter:blur(90px);opacity:.9}
+.choice-card__char{position:absolute;left:2px;top:135px;width:272px;height:262px;object-fit:contain;transition:transform var(--dur-slow) var(--ease-out)}
+.is-closed .choice-card__char{transform:translateX(var(--char-shift,40px))}
+.choice-card__copy{position:absolute;left:21px;top:21px;width:221px;transition:opacity var(--dur-base) var(--ease-out)}
+.choice-card__title{font:var(--type-card-title);letter-spacing:-.2px;margin:0 0 4px}
+.choice-card__desc{font:var(--type-body-m);margin:0;color:var(--desc)}
+.choice-card__label{position:absolute;left:176px;top:45px;font:700 14px/20px var(--font-display);letter-spacing:-.2px;opacity:0;transition:opacity var(--dur-base) var(--ease-out)}
+.choice-card__cta{position:absolute;left:136px;top:349px;height:36px;min-height:36px;width:125px;padding:0;gap:6px;font:500 14px/1 var(--font-body);text-transform:uppercase;transition:opacity var(--dur-base) var(--ease-out)}
+.choice-card__cta svg{width:11px;height:11px}
+.is-closed .choice-card__copy,.is-closed .choice-card__cta{opacity:0;pointer-events:none}
+.is-closed .choice-card__label{opacity:1}
+.choice-card--sport{--bg:linear-gradient(180deg,#483100 0%,#c98e2a 57%,#f1a935 100%);--glow:#ffec60;--desc:#ffe7af}
+.choice-card--casino{--bg:linear-gradient(180deg,#471f1c 0%,#f14835 100%);--glow:rgb(255 236 96 / .8);--desc:#ffb7af;--char-shift:106px}
+</style>
+<section class="inside" id="inside" aria-labelledby="insideTitle">
+  <div class="section-head"><h2 class="heading-h2 text-gradient text-gradient--title" id="insideTitle">What's Inside</h2></div>
+  <div class="choice" id="choice">
+    <article class="choice-card choice-card--casino glass is-open" data-key="casino" role="button" tabindex="-1" aria-pressed="true" aria-label="Live Casino">
+      <div class="choice-card__bg"></div><div class="choice-card__glow"></div>
+      <img class="choice-card__char" src="assets/cards/casino-character.webp" alt="" loading="lazy">
+      <div class="choice-card__copy"><h3 class="choice-card__title">Live Casino</h3><p class="choice-card__desc">Experience real dealers and premium casino atmosphere anytime, anywhere.</p></div>
+      <span class="choice-card__label" aria-hidden="true">Live<br>Casino</span>
+      <a class="button button--primary choice-card__cta" href="#">Explore <svg viewBox="0 0 11 11" aria-hidden="true"><path d="M1 5.5h8.6M5.8 1.4l4 4.1-4 4.1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </article>
+    <article class="choice-card choice-card--sport glass is-closed" data-key="sport" role="button" tabindex="0" aria-pressed="false" aria-label="Show Top Sport Events">
+      <div class="choice-card__bg"></div><div class="choice-card__glow"></div>
+      <img class="choice-card__char" src="assets/cards/sport-character.webp" alt="" loading="lazy">
+      <div class="choice-card__copy"><h3 class="choice-card__title">Top Sport Events</h3><p class="choice-card__desc">Follow live game odds and results from the top sport leagues.</p></div>
+      <span class="choice-card__label" aria-hidden="true">Top Sport<br>Events</span>
+      <a class="button button--primary choice-card__cta" href="#" tabindex="-1">Explore <svg viewBox="0 0 11 11" aria-hidden="true"><path d="M1 5.5h8.6M5.8 1.4l4 4.1-4 4.1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </article>
+  </div>
+</section>
+
+<!-- ============ ORGANISM: Security (Accordion + Contact card) ============ -->
+<style>
+.security{padding:var(--space-48) var(--gutter) 0}
+.security .section-head{gap:var(--space-16);margin-bottom:var(--space-16)}
+.security .heading-h2{max-width:342px}
+.accordion{padding:var(--space-4) var(--space-16)}
+.accordion__item+.accordion__item{border-top:1px solid rgb(255 255 255 / .045)}
+.accordion__trigger{display:flex;align-items:center;gap:var(--space-12);width:100%;min-height:56px;padding:var(--space-16) 0;text-align:left;font:var(--type-label-button)}
+.accordion__trigger span{flex:1}
+.accordion__icon{position:relative;width:24px;height:24px;flex:none;border-radius:50%;background:rgb(255 255 255 / .12);transition:background-color var(--dur-base) var(--ease-out)}
+.accordion__icon::before,.accordion__icon::after{content:"";position:absolute;left:7.5px;right:7.5px;top:11.2px;height:1.6px;border-radius:2px;background:#fff;transition:transform var(--dur-base) var(--ease-out),background-color var(--dur-base) var(--ease-out)}
+.accordion__icon::after{transform:rotate(90deg)}
+.accordion__item.is-open .accordion__icon{background:#fff}
+.accordion__item.is-open .accordion__icon::before,.accordion__item.is-open .accordion__icon::after{background:var(--color-text-on-light)}
+.accordion__item.is-open .accordion__icon::after{transform:rotate(0)}
+.accordion__panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--dur-base) var(--ease-out)}
+.accordion__item.is-open .accordion__panel{grid-template-rows:1fr}
+.accordion__panel>div{overflow:hidden}
+.accordion__panel p{margin:0;padding:0 0 var(--space-16);font:var(--type-body-m);color:var(--color-text-muted)}
+.contact{margin-top:var(--space-24);padding:var(--space-20);border-radius:var(--radius-xl);display:grid;gap:var(--space-12)}
+.contact__row{display:flex;align-items:center;gap:var(--space-12)}
+.contact__row img{width:102px;height:97px;flex:none}
+.contact__title{font:700 20px/26px var(--font-display);letter-spacing:-.3px;margin:0 0 4px}
+.contact__text{font:var(--type-body-l);color:var(--color-text-muted);margin:0}
+.contact .button{height:56px;width:100%}
+</style>
+<section class="security" id="security" aria-labelledby="securityTitle">
+  <div class="section-head">
+    <p class="eyebrow">Your information protected</p>
+    <h2 class="heading-h2" id="securityTitle"><span class="text-gradient">Security</span>, Privacy<br>&amp; Regulatory Compliance</h2>
+  </div>
+  <div class="accordion glass" id="accordion"></div>
+  <div class="contact glass" id="contact">
+    <div class="contact__row">
+      <img src="assets/img/contact.png" alt="" width="102" height="97" loading="lazy">
+      <div><h3 class="contact__title">Have a question?</h3><p class="contact__text">Our team is here 24/7<br>by chat or email.</p></div>
+    </div>
+    <a class="button button--primary" href="mailto:noname@gmail.com">Contact us</a>
+  </div>
+</section>
+
+<!-- ============ ORGANISM: Licensed operators ============ -->
+<style>
+.operators{padding:var(--space-48) var(--gutter) 0}
+.operators .eyebrow{margin-bottom:var(--space-16)}
+.operators__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
+.operators__grid img{width:100%;height:auto;aspect-ratio:191/87;border-radius:13px}
+</style>
+<section class="operators" aria-labelledby="opsTitle">
+  <h2 class="eyebrow" id="opsTitle">Licensed operators</h2>
+  <div class="operators__grid">
+    <img src="assets/img/operator-betinia.webp" alt="Betinia" loading="lazy">
+    <img src="assets/img/operator-lodur.webp" alt="Lodur" loading="lazy">
+    <img src="assets/img/operator-campobet.webp" alt="CampoBet" loading="lazy">
+    <img src="assets/img/operator-swiper.webp" alt="Swiper" loading="lazy">
+  </div>
+</section>
+
+<!-- ============ ORGANISM: Footer ============ -->
+<style>
+.footer{padding:var(--space-32) var(--gutter) var(--space-48);display:grid;gap:var(--space-16)}
+.brand{display:flex;align-items:center;gap:var(--space-12)}
+.brand__tile{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--radius-sm);background:var(--color-glass-fill-strong)}
+.brand__tile img{width:44px;height:22px}
+.brand__name{font:var(--type-h3);letter-spacing:-.3px}
+.company{display:grid;gap:var(--space-8);color:var(--color-text-muted);margin:0}
+.links{padding:var(--space-24);border-radius:var(--radius-lg);display:grid;gap:var(--space-20)}
+.links__cols{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-16)}
+.links h3{font:var(--type-label-button);margin:0 0 var(--space-16)}
+.links ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-12)}
+.links a{color:var(--color-text-muted);transition:color var(--dur-fast) var(--ease-out)}
+.links a:hover{color:#fff}
+.links hr{border:0;height:1px;margin:0;background:rgb(255 255 255 / .045)}
+.copyright{font:var(--type-body-s);color:var(--color-text-muted);margin:0}
+</style>
+<footer class="footer">
+  <div class="brand"><span class="brand__tile glass"><img src="assets/img/logo-mark.webp" alt=""></span><span class="brand__name">Monesa</span></div>
+  <p class="company"><span>Winsford, Cheshire, CW7</span><span>Company Registration Number: 03077246</span></p>
+  <nav class="links glass" aria-label="Footer">
+    <div class="links__cols">
+      <div><h3>Site</h3><ul><li><a href="#features">Core Features</a></li><li><a href="#how">How it works</a></li><li><a href="#security">Security</a></li></ul></div>
+      <div><h3>Legal</h3><ul><li><a href="#">Privacy policy</a></li><li><a href="#">Terms of service</a></li></ul></div>
+    </div>
+    <hr>
+    <div><h3>Contact Us</h3><ul><li><a href="mailto:noname@gmail.com">noname@gmail.com</a></li><li><a href="tel:+17032325432">+1-703-232-5432</a></li></ul></div>
+  </nav>
+  <p class="copyright">© 2026 Monesa. All rights reserved. Play responsibly · 18+</p>
+</footer>
+
+</div>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Header menu ---------- */
+const hdr = document.querySelector('.header');
+const onHdr = () => hdr.classList.toggle('is-scrolled', scrollY > 8);
+addEventListener('scroll', onHdr, { passive: true }); onHdr();
+const menuBtn = document.getElementById('menuToggle'), menu = document.getElementById('siteMenu');
+const setMenu = open => { menu.classList.toggle('is-open', open); menuBtn.setAttribute('aria-expanded', open); menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); };
+menuBtn.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
+menu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+/* ---------- Hero video: сначала грузится целиком, играет один раз и останавливается на последнем кадре ---------- */
+const video = document.getElementById('heroVideo');
+video.muted = true;
+if (!reduce) {
+  const tryPlay = () => video.play().catch(() => { ['touchstart', 'click', 'scroll'].forEach(ev => addEventListener(ev, () => video.play().catch(() => {}), { passive: true, once: true })); });
+  fetch('assets/video/hero.mp4').then(r => { if (!r.ok) throw 0; return r.blob(); })
+    .then(b => { video.src = URL.createObjectURL(b); })
+    .catch(() => { video.src = 'assets/video/hero.mp4'; });
+  video.addEventListener('canplaythrough', tryPlay, { once: true });
+  video.addEventListener('ended', () => { video.pause(); });
+}
+
+/* ---------- Core features: закреплённый блок, сцены телефона ---------- */
+const SC = 'assets/scenes/';
+const H = 852, W = 393;                                   // экран приложения в единицах Figma
+const px = (x, y) => `left:${(x / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%`;
+const vh = u => (u / H * 100).toFixed(3) + '%';           // доля высоты экрана
+const imgUp = (u, total) => `translateY(-${(u / total * 100).toFixed(3)}%)`; // прокрутка длинного экрана
+const slidesData = [
+  { tab: 'Accounts', title: 'Every brand, one wallet', text: 'Swipe between Swiper, Lodur, Betinia and your other operators — each with its own live balance.', label: 'Swiping between Betinia, Swiper and Lodur accounts',
+    html: `<img class="layer layer--full" src="${SC}dep-1.webp" alt="">
+      <div class="wstack" style="height:${vh(668)}">
+        <img data-k="w1" src="${SC}acc-1-wallet.webp" alt="">
+        <img data-k="w2" src="${SC}acc-2-wallet.webp" alt="" data-init="opacity:0;transform:translateX(4%)">
+        <img data-k="w3" src="${SC}acc-3-wallet.webp" alt="" data-init="opacity:0;transform:translateX(4%)">
+      </div>`,
+    async run(s) {
+      const show = el => { el.style.opacity = 1; el.style.transform = 'none'; };
+      await s.wait(1200); s.tap(300, 148);
+      await s.wait(230); show(s.k.w2);
+      await s.wait(1300); s.swipe(330, 110, 148, 600);
+      await s.wait(700); s.tap(300, 148);
+      await s.wait(230); show(s.k.w3);
+      await s.wait(1700);
+    } },
+  { tab: 'Deposit', title: 'Top up in seconds', text: 'Pick an amount, pay with Apple Pay or Revolut — your balance updates instantly.', label: 'Deposit flow: enter an amount, pay, balance updates',
+    html: `<img class="layer layer--full" src="${SC}dep-1.webp" alt="">
+      <div class="backdrop" data-k="bd" style="background:rgb(0 0 0 / .65)"></div>
+      <div class="sheet slide-up" data-k="sh" style="top:${vh(288)}"><img src="${SC}dep-dialog.webp" alt="">
+        <div class="amount" data-k="amt" style="left:38.17%;top:31.91%;width:23.66%;height:8.51%"></div></div>
+      <img class="toast" data-k="toast" src="${SC}dep-toast.webp" alt="">`,
+    async run(s) {
+      const type = v => { s.k.amt.innerHTML = `<i>€</i><span${v === '0' ? ' style="color:#6d6d73"' : ''}>${v}</span><b></b>`; };
+      await s.wait(800); s.tap(105, 628);
+      await s.wait(250); s.k.bd.style.opacity = 1; s.k.sh.style.transform = 'none';
+      await s.wait(750); s.tap(196, 492); await s.wait(150); type('0'); s.k.amt.style.opacity = 1;
+      await s.wait(450); type('2');
+      await s.wait(400); type('25');
+      await s.wait(800); s.tap(196, 790);
+      await s.wait(260); s.k.sh.style.transform = ''; s.k.bd.style.opacity = 0;
+      await s.wait(380); s.k.toast.classList.add('is-on');
+      await s.wait(1900); s.k.toast.classList.remove('is-on');
+      await s.wait(500);
+    } },
+  { tab: 'Casino', title: 'Thousands of games', text: 'Slots, live casino and jackpots from all your operators in one feed.', label: 'Scrolling through casino games',
+    html: `<img class="layer scroll" data-k="long" src="${SC}casino-long.webp" alt="" style="--scroll-ms:2800ms">
+      <div class="fix-top" style="height:${vh(247)}"><img src="${SC}casino-long.webp" alt=""></div>
+      <img class="navbar" src="${SC}nav-games.webp" alt="" style="-webkit-mask-image:url(${SC}nav-games.webp);mask-image:url(${SC}nav-games.webp)">`,
+    async run(s) {
+      await s.wait(700); s.k.long.style.transform = imgUp(269, 1121);
+      await s.wait(3100); s.tap(343, 442);
+      await s.wait(1200);
+    } },
+  { tab: 'Promotions', title: 'Every bonus in one place', text: 'Welcome bonuses from every operator — tap Get bonus to see how to claim it.', label: 'Opening a welcome bonus',
+    html: `<div class="layer layer--full" data-k="list" style="transition:transform 600ms var(--ease-out),filter 600ms var(--ease-out)">
+        <img class="layer scroll" data-k="long" src="${SC}promos-long-new.webp" alt="" style="--scroll-ms:1300ms">
+        <div class="fix-top" style="height:${vh(190)}"><img src="${SC}promos-long-new.webp" alt=""></div>
+        <img class="navbar" src="${SC}nav-promo.webp" alt="" style="-webkit-mask-image:url(${SC}nav-promo.webp);mask-image:url(${SC}nav-promo.webp)"></div>
+      <div class="layer layer--full" data-k="detail" data-init="transform:translateX(102%)" style="transition:transform 600ms cubic-bezier(.2,.8,.2,1);background:#0a0a0a;box-shadow:-20px 0 40px rgb(0 0 0 / .5)">
+        <img class="layer scroll" data-k="dlong" src="${SC}promo-long-new.webp" alt="" style="--scroll-ms:2600ms">
+        <img class="navbar" src="${SC}nav-promo2.webp" alt="" style="-webkit-mask-image:url(${SC}nav-promo2.webp);mask-image:url(${SC}nav-promo2.webp)"></div>`,
+    async run(s) {
+      await s.wait(500); s.k.long.style.transform = imgUp(120, 1273);
+      await s.wait(1500); s.tap(302, 312);
+      await s.wait(250); s.k.detail.style.transform = 'none'; s.k.list.style.transform = 'translateX(-30%)'; s.k.list.style.filter = 'brightness(.5)';
+      await s.wait(900); s.k.dlong.style.transform = imgUp(720, 1692);
+      await s.wait(2900);
+    } },
+  { tab: 'Sports', title: 'Live markets & odds', text: 'Follow top events and compare odds across your connected sportsbooks.', label: 'A match with live odds',
+    html: `<img class="layer scroll" data-k="m" src="${SC}match-full.webp" alt="" style="--scroll-ms:2600ms">`,
+    async run(s) {
+      await s.wait(700); s.k.m.style.transform = imgUp(92, 944);
+      await s.wait(2900); s.tap(196, 264);
+      await s.wait(1400);
+    } },
+];
+const N = slidesData.length;
+const pin = document.getElementById('pin'), track = document.getElementById('track');
+const tabsEl = document.getElementById('tabs'), progEl = document.getElementById('progress');
+track.innerHTML = slidesData.map((d, i) => `<article class="slide" id="slide-${i}" role="tabpanel" aria-roledescription="slide" aria-label="${i + 1} of ${N}">
+  <div class="slide__text"><h3 class="slide__title">${d.title}</h3><p class="slide__desc">${d.text}</p></div>
+  <div class="slide__art"><div class="phone3d"><div class="phone">
+    <div class="screen" role="img" aria-label="${d.label}">${d.html}<span class="screen__island"></span><span class="tap"></span></div>
+    <img class="phone__frame" src="assets/img/iphone-frame.webp" alt="">
+  </div></div></div></article>`).join('');
+tabsEl.innerHTML = slidesData.map((d, i) => `<button class="tab" role="tab" id="tab-${i}" aria-controls="slide-${i}" aria-selected="false">${d.tab}</button>`).join('');
+progEl.innerHTML = slidesData.map((d, i) => `<button aria-label="Show ${d.tab}" tabindex="-1"><span><i></i></span></button>`).join('');
+const slideEls = [...track.children], tabEls = [...tabsEl.children], bars = [...progEl.querySelectorAll('i')];
+
+/* Scene runner: каждая сцена — сценарий по времени, отменяется при смене слайда */
+const scenes = slideEls.map((el, i) => {
+  const screen = el.querySelector('.screen'), tapEl = screen.querySelector('.tap');
+  const k = {}; screen.querySelectorAll('[data-k]').forEach(n => k[n.dataset.k] = n);
+  const initEls = [...screen.querySelectorAll('[data-k]')];
+  const reset = () => {
+    screen.classList.add('no-anim');
+    initEls.forEach(n => { n.style.removeProperty('opacity'); n.style.removeProperty('transform'); n.style.removeProperty('filter'); if (n.dataset.init) n.dataset.init.split(';').forEach(r => { const [p, v] = r.split(':'); n.style.setProperty(p.trim(), v.trim()); }); });
+    k.toast && k.toast.classList.remove('is-on'); tapEl.classList.remove('is-on', 'is-drag'); tapEl.removeAttribute('style'); if (k.amt) { k.amt.style.opacity = 0; k.amt.innerHTML = ''; }
+    void screen.offsetWidth; screen.classList.remove('no-anim');
+  };
+  reset();
+  return { el, screen, k, reset, tapEl, token: 0, t0: 0, dur: 1, done: true };
+});
+const style = document.createElement('style');
+style.textContent = '.no-anim,.no-anim *{transition:none!important}';
+document.head.appendChild(style);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function play(i) {
+  const sc = scenes[i], token = ++sc.token;
+  sc.reset(); sc.done = false; sc.running = true; sc.t0 = performance.now();
+  const ctx = {
+    k: sc.k,
+    wait: async ms => { await sleep(reduce ? 0 : ms); if (token !== sc.token) throw 'cancel'; },
+    tap: (x, y) => { if (reduce) return; sc.tapEl.setAttribute('style', px(x, y)); sc.tapEl.classList.remove('is-on'); void sc.tapEl.offsetWidth; sc.tapEl.classList.add('is-on'); },
+    swipe: (x1, x2, y, ms = 650) => { if (reduce) return; const t = sc.tapEl; t.classList.remove('is-on', 'is-drag'); t.removeAttribute('style'); const t0 = performance.now();
+      const f = now => { if (token !== sc.token) { t.style.opacity = 0; return; } const u = Math.min(1, (now - t0) / ms); t.setAttribute('style', `left:${((x1 + (x2 - x1) * u) / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%;opacity:${Math.sin(u * Math.PI).toFixed(3)};transform:scale(${(.75 + .35 * Math.sin(u * Math.PI)).toFixed(3)})`); if (u < 1) requestAnimationFrame(f); else t.style.opacity = 0; };
+      requestAnimationFrame(f); },
+  };
+  try { await slidesData[i].run(ctx); sc.done = true; sc.doneAt = performance.now(); } catch (e) { if (e !== 'cancel') throw e; } finally { if (token === sc.token) sc.running = false; }
+}
+// длительности сцен для прогресса
+const DUR = [5200, 6400, 5000, 6050, 5000];
+let current = -1;
+function setSlide(i) {
+  if (i === current) return;
+  if (current > -1) { scenes[current].token++; scenes[current].running = false; }
+  current = i;
+  track.style.transform = `translateX(${-i * 100}%)`;
+  slideEls.forEach((s, k) => { s.classList.toggle('is-active', k === i); s.setAttribute('aria-hidden', k !== i); });
+  tabEls.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; });
+  const t = tabEls[i], tl = t.offsetLeft - 24, tr = t.offsetLeft + t.offsetWidth + 24 - tabsEl.clientWidth;
+  if (tabsEl.scrollLeft > tl || tabsEl.scrollLeft < tr) tabsEl.scrollTo({ left: tabsEl.scrollLeft > tl ? tl : tr, behavior: reduce ? 'auto' : 'smooth' });
+  if (isPinned() || reduce || pin.offsetHeight < innerHeight * 1.5) play(i); else { scenes[i].reset(); scenes[i].t0 = performance.now() + 1e9; }
+}
+let wasPinned = false;
+/* прокрутка → слайд */
+const headerEl = document.querySelector('.header');
+let HEAD = headerEl.offsetHeight;
+const setHead = () => { HEAD = headerEl.offsetHeight; document.documentElement.style.setProperty('--head', HEAD + 'px'); };
+setHead(); addEventListener('resize', setHead);
+const span = () => pin.offsetHeight - (innerHeight - HEAD);
+const pinTop = () => pin.getBoundingClientRect().top + scrollY - HEAD;
+const progress = () => Math.min(1, Math.max(0, (HEAD - pin.getBoundingClientRect().top) / span()));
+const isPinned = () => { const r = pin.getBoundingClientRect(); return r.top <= HEAD + 1 && r.bottom >= innerHeight - 1; };
+const goTo = i => { i = Math.min(N - 1, Math.max(0, i)); if (reduce || pin.offsetHeight < innerHeight * 1.5) return setSlide(i); window.scrollTo({ top: pinTop() + (i + .5) / N * span(), behavior: 'smooth' }); };
+let lastInput = 0, autoBusy = false, inView = false;
+['touchstart', 'touchmove', 'wheel', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => lastInput = performance.now(), { passive: true }));
+function onScroll() {
+  if (reduce || pin.offsetHeight < innerHeight * 1.5) { if (current === -1) setSlide(0); return; }
+  setSlide(Math.min(N - 1, Math.floor(progress() * N)));
+  const pinned = isPinned();
+  if (pinned && !wasPinned && current > -1 && !scenes[current].running) play(current);
+  wasPinned = pinned;
+}
+addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
+function tick() {
+  if (!inView) return;
+  bars.forEach((b, k) => { const sc = scenes[k]; const f = k < current ? 1 : k > current ? 0 : Math.min(1, (performance.now() - sc.t0) / DUR[k]); b.style.setProperty('--f', f.toFixed(3)); });
+  const sc = scenes[current];
+  if (sc && sc.done && !autoBusy && current < N - 1 && isPinned() && performance.now() - lastInput > 900 && performance.now() - sc.doneAt > 400 && !document.getElementById('siteMenu').classList.contains('is-open')) {
+    autoBusy = true; goTo(current + 1); setTimeout(() => autoBusy = false, 1200);
+  }
+  requestAnimationFrame(tick);
+}
+new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView) { onScroll(); requestAnimationFrame(tick); } }, { threshold: 0 }).observe(pin);
+tabEls.forEach((t, i) => t.addEventListener('click', () => goTo(i)));
+progEl.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => goTo(i)));
+tabsEl.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); goTo(current + (e.key === 'ArrowRight' ? 1 : -1)); tabEls[Math.min(N - 1, Math.max(0, current + (e.key === 'ArrowRight' ? 1 : -1)))].focus(); } });
+let swX = null, swY = 0;
+track.addEventListener('pointerdown', e => { swX = e.clientX; swY = e.clientY; });
+track.addEventListener('pointerup', e => { if (swX === null) return; const dx = e.clientX - swX, dy = e.clientY - swY; swX = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) goTo(current + (dx < 0 ? 1 : -1)); });
+
+/* ---------- Искры: canvas за телефоном ---------- */
+{
+  const cv = document.getElementById('sparks'), cx = cv.getContext('2d');
+  const sprite = document.createElement('canvas'); sprite.width = 96; sprite.height = 32;
+  { const g = sprite.getContext('2d'); g.translate(48, 16); g.scale(1, .33);
+    const rg = g.createRadialGradient(0, 0, 0, 0, 0, 48);
+    rg.addColorStop(0, 'rgba(236,250,255,1)'); rg.addColorStop(.18, 'rgba(208,247,254,.95)'); rg.addColorStop(.42, 'rgba(110,170,230,.35)'); rg.addColorStop(1, 'rgba(60,120,220,0)');
+    g.fillStyle = rg; g.beginPath(); g.arc(0, 0, 48, 0, Math.PI * 2); g.fill(); }
+  let w = 0, h = 0, dpr = 1, parts = [], running = false, last = 0;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const spawn = (p, anywhere) => {
+    p.z = rnd(.3, 1); p.x = rnd(0, w); p.y = anywhere ? h * (.12 + .88 * Math.sqrt(Math.random())) : h + rnd(10, 60);
+    p.len = rnd(9, 22) * p.z; p.a = rnd(-1.05, -.25); p.vy = -rnd(10, 30) * p.z; p.vx = rnd(1, 7) * p.z;
+    p.ph = rnd(0, 6.28); p.fr = rnd(.6, 1.8); p.al = .3 + .7 * p.z; p.sw = rnd(.4, 1.4); return p;
+  };
+  const resize = () => {
+    const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
+    w = r.width; h = r.height; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    const n = Math.max(40, Math.min(110, Math.round(w * h / 3800)));
+    parts = Array.from({ length: n }, () => spawn({}, true)); draw(0);
+  };
+  function draw(dt) {
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cx.globalCompositeOperation = 'lighter';
+    const t = performance.now() / 1000;
+    for (const p of parts) {
+      p.y += p.vy * dt; p.x += (p.vx + Math.sin(t * p.sw + p.ph) * 6 * p.z) * dt;
+      if (p.y < -30 || p.x > w + 30) spawn(p, false);
+      const fadeTop = Math.min(1, Math.max(0, p.y / (h * .3)));
+      const a = p.al * (.55 + .45 * Math.sin(t * p.fr * 2 + p.ph)) * fadeTop;
+      if (a <= .01) continue;
+      cx.globalAlpha = a;
+      cx.setTransform(dpr, 0, 0, dpr, p.x * dpr, p.y * dpr); cx.rotate(p.a);
+      const L = p.len * (p.z < .5 ? 1.6 : 1);           // дальние — крупнее и мягче
+      cx.drawImage(sprite, -L, -L / 3, L * 2, L * .66);
+    }
+    cx.globalAlpha = 1;
+  }
+  function loop(now) { if (!running) return; const dt = Math.min(.05, (now - last) / 1000); last = now; draw(dt); requestAnimationFrame(loop); }
+  const start = () => { if (running || reduce) return; running = true; last = performance.now(); requestAnimationFrame(loop); };
+  const stop = () => { running = false; };
+  const sparksRO = new ResizeObserver(resize); sparksRO.observe(cv);
+  new IntersectionObserver(([e]) => e.isIntersecting && !document.hidden ? start() : stop()).observe(pin);
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : (inView && start()));
+}
+
+/* ---------- How it works: Main_card ---------- */
+const steps = [
+  { title: 'Download & sign up', text: 'Create your secure profile in a couple of minutes.' },
+  { title: 'Verify your identity', text: 'Securely link your casino and sportsbook accounts.' },
+  { title: 'Link Casinos & Sportsbooks', text: 'Securely link accounts from licensed platforms' },
+  { title: 'Track Your Activity', text: 'Your balances, sports markets, and casino picks in one place' },
+];
+const STEP_MS = 4200;
+const card = document.getElementById('stepCard');
+document.getElementById('stepBgs').innerHTML = steps.map((_, i) => `<img class="step-card__bg" src="assets/cards/step-${i + 1}-bg.webp" alt="" loading="lazy">`).join('');
+document.getElementById('stepChars').innerHTML = steps.map((_, i) => `<img class="step-card__char" src="assets/cards/step-${i + 1}-character.webp" alt="" loading="lazy">`).join('');
+const dotsEl = document.getElementById('stepDots');
+dotsEl.innerHTML = steps.map((s, i) => `<button role="tab" aria-label="Step ${i + 1}: ${s.title}"></button>`).join('');
+const bgs = [...document.querySelectorAll('.step-card__bg')], chars = [...document.querySelectorAll('.step-card__char')], dots = [...dotsEl.children];
+const sTitle = document.getElementById('stepTitle'), sDesc = document.getElementById('stepDesc'), sText = document.getElementById('stepText'), sBadge = document.getElementById('stepBadge');
+let step = -1, stepTimer = 0, stepPaused = false;
+const hint = document.getElementById('swipeHint');
+function scheduleStep() {
+  clearTimeout(stepTimer); if (stepPaused || reduce) return;
+  stepTimer = setTimeout(() => { hint.classList.remove('is-on'); void hint.offsetWidth; hint.classList.add('is-on'); stepTimer = setTimeout(() => setStep(step + 1, 1), 420); }, STEP_MS - 420);
+}
+function setStep(i, dir = 1) {
+  i = (i + steps.length) % steps.length;
+  const first = step === -1, prev = step; step = i;
+  [bgs, chars].forEach(list => list.forEach((el, k) => {
+    el.classList.toggle('no-anim', k !== i && k !== prev);
+    el.classList.toggle('is-active', k === i);
+    el.classList.toggle('is-prev', k === prev && dir > 0);
+    if (k === i && dir < 0) { el.classList.add('no-anim'); el.classList.add('is-prev'); el.classList.remove('is-active'); void el.offsetWidth; el.classList.remove('no-anim', 'is-prev'); el.classList.add('is-active'); }
+  }));
+  dots.forEach((d, k) => { d.setAttribute('aria-current', k === i); d.setAttribute('aria-selected', k === i); });
+  sTitle.textContent = steps[i].title; sDesc.textContent = steps[i].text; sBadge.textContent = String(i + 1).padStart(2, '0');
+  if (!first) [sText, sBadge].forEach(el => { el.classList.remove('is-swap', 'is-swap-back'); void el.offsetWidth; el.classList.add(dir < 0 ? 'is-swap-back' : 'is-swap'); });
+  scheduleStep();
+}
+dots.forEach((d, i) => d.addEventListener('click', () => setStep(i, i < step ? -1 : 1)));
+card.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') setStep(step + (e.key === 'ArrowRight' ? 1 : -1), e.key === 'ArrowRight' ? 1 : -1); });
+let sx = null;
+card.addEventListener('pointerdown', e => sx = e.clientX);
+card.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 40) setStep(step + (e.clientX < sx ? 1 : -1), e.clientX < sx ? 1 : -1); sx = null; });
+const pauseStep = v => { stepPaused = v; clearTimeout(stepTimer); if (!v) scheduleStep(); };
+card.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pauseStep(true); });
+card.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') pauseStep(false); });
+setStep(0);
+const stepIO = new IntersectionObserver(([en]) => { if (!en.isIntersecting) clearTimeout(stepTimer); else if (!stepPaused) pauseStep(false); });
+stepIO.observe(card);
+
+/* ---------- What's inside: выбор карточки ---------- */
+const choiceCards = [...document.querySelectorAll('.choice-card')];
+function openCard(target) {
+  choiceCards.forEach(c => {
+    const open = c === target;
+    c.classList.toggle('is-open', open); c.classList.toggle('is-closed', !open);
+    c.setAttribute('aria-pressed', open); c.tabIndex = open ? -1 : 0;
+    c.setAttribute('aria-label', open ? c.querySelector('.choice-card__title').textContent : 'Show ' + c.querySelector('.choice-card__title').textContent);
+    c.querySelector('.choice-card__cta').tabIndex = open ? 0 : -1;
+  });
+}
+choiceCards.forEach(c => {
+  c.addEventListener('click', e => { if (c.classList.contains('is-closed')) { e.preventDefault(); openCard(c); } });
+  c.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && c.classList.contains('is-closed')) { e.preventDefault(); openCard(c); } });
+});
+
+/* ---------- Security accordion ---------- */
+const faq = [
+  ['Licensed operators only', 'We only connect casinos and sportsbooks that hold a valid licence in your country.'],
+  ['Data security & privacy', 'Accounts are linked with secure tokens — we never see or store your operator passwords.'],
+  ['Wallet, not a casino', 'Monesa is an e-wallet for managing funds, not a gambling platform — no bets are placed and no games are hosted in the app.'],
+  ['Responsible gaming', 'Set deposit limits, take a break, and find independent support right from your profile.'],
+];
+const acc = document.getElementById('accordion');
+acc.innerHTML = faq.map(([q, a], i) => `<div class="accordion__item${i === 2 ? ' is-open' : ''}">
+  <button class="accordion__trigger" id="faq-q${i}" aria-expanded="${i === 2}" aria-controls="faq-a${i}"><span></span><i class="accordion__icon" aria-hidden="true"></i></button>
+  <div class="accordion__panel" id="faq-a${i}" role="region" aria-labelledby="faq-q${i}"><div><p></p></div></div></div>`).join('');
+[...acc.children].forEach((item, i) => {
+  item.querySelector('.accordion__trigger span').textContent = faq[i][0];
+  item.querySelector('p').textContent = faq[i][1];
+  item.querySelector('button').addEventListener('click', () => {
+    const open = !item.classList.contains('is-open');
+    item.classList.toggle('is-open', open); item.querySelector('button').setAttribute('aria-expanded', open);
+  });
+});
+}
+</script>
+</body>
+</html>
