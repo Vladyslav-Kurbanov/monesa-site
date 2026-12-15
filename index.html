@@ -711,18 +711,31 @@ let sx = null;
 card.addEventListener('pointerdown', e => sx = e.clientX);
 card.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 40) setStep(step + (e.clientX < sx ? 1 : -1), e.clientX < sx ? 1 : -1); sx = null; });
 setStep(0);
-/* Скролл страницы листает шаги: пока карточка проходит зону экрана (низ 88% → верх 18%),
-   вниз — 1→4, вверх — 4→1. Ручной свайп/точки работают как раньше. */
+/* Скролл страницы листает шаги: зона — от появления карточки снизу экрана до ухода под хедер,
+   вниз — 1→4, вверх — 4→1. Шаги идут по одному, не чаще раза в 800 мс, чтобы каждую карточку успели увидеть.
+   Ручной свайп/точки работают как раньше. */
 {
-  let zone = 0, ticking = false;
+  let zone = 0, target = 0, ticking = false, timer = 0, lastAt = 0;
+  const GAP = 800;
+  const advance = () => {
+    timer = 0;
+    if (step === target) return;
+    const wait = GAP - (performance.now() - lastAt);
+    if (wait > 0) { timer = setTimeout(advance, wait); return; }
+    const dir = target > step ? 1 : -1;
+    setStep(step + dir, dir); lastAt = performance.now();
+    if (step !== target) timer = setTimeout(advance, GAP);
+  };
   const sync = () => {
     ticking = false;
-    const r = card.getBoundingClientRect(), vh = innerHeight;
-    const start = vh * .88, end = vh * .18 - r.height * .2;
+    const r = card.getBoundingClientRect(), vh = innerHeight, head = 56;
+    const start = vh - r.height * .5, end = head;
     const p = Math.min(.999, Math.max(0, (start - r.top) / (start - end)));
     const z = Math.floor(p * steps.length);
-    if (z !== zone) { const dir = z > zone ? 1 : -1; zone = z; if (z !== step) setStep(z, dir); }
+    if (z !== zone) { zone = z; target = z; if (!timer) advance(); }
   };
+  ['pointerup', 'keydown'].forEach(ev => card.addEventListener(ev, () => { target = step; lastAt = performance.now(); }));
+  dots.forEach(d => d.addEventListener('click', () => { target = step; lastAt = performance.now(); }));
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(sync); } }, { passive: true });
   sync();
 }
