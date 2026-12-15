@@ -302,14 +302,15 @@ html.is-step-lock body{touch-action:none}
 <!-- ============ ORGANISM: How it works (Main_card) ============ -->
 <style>
 .how{padding:var(--space-56) var(--gutter) 0}
-.how .section-head{gap:var(--space-16);margin-bottom:var(--space-12)}
+.how .section-head{gap:var(--space-16);margin-bottom:var(--space-20)}
 /* карточка 392×174 как в Figma (текст 232 слева, персонаж справа): по центру, на узких экранах пропорционально уменьшается */
-.step-card{position:relative;width:392px;height:174px;outline:none;margin-left:calc(50% - 196px);transform-origin:top center;transform:scale(var(--k,1));margin-bottom:calc(174px * (var(--k,1) - 1))}
+/* ширина = ширина контента (те же поля, что у всех блоков); уже 392 — карточка из Figma пропорционально ужимается, чтобы текст не заезжал на персонажа */
+.step-card{position:relative;width:var(--cw,392px);height:184px;outline:none;margin-left:calc(50% - var(--cw,392px) / 2);transform-origin:top center;transform:scale(var(--k,1));margin-bottom:calc(184px * (var(--k,1) - 1))}
 .step-card__surface{position:absolute;inset:14px 0 0;border-radius:var(--radius-card);background:var(--color-glass-fill);overflow:hidden}
 .step-card__surface.glass{position:absolute}
-.step-card__bg{position:absolute;right:0;top:.5px;width:251px;height:159px;object-fit:cover}   /* фон один на все шаги */
-.step-card__char{position:absolute;right:0;top:0;width:179px;height:173px;object-fit:contain;object-position:right bottom;border-radius:0 0 24px 0;transition:opacity 700ms cubic-bezier(.4,0,.2,1)}
-#stepChars .step-card__char:nth-child(4){right:-15px}   /* Figma: шаг 4 — персонаж на x 228 */
+.step-card__bg{position:absolute;right:0;top:1px;width:251px;height:169px;object-fit:cover;object-position:right center}   /* фон один на все шаги (Figma: 251×169) */
+.step-card__char{position:absolute;right:-7px;top:4px;width:187px;height:180px;object-fit:contain;object-position:right bottom;border-radius:0 0 24px 0;transition:opacity 700ms cubic-bezier(.4,0,.2,1)}
+#stepChars .step-card__char:nth-child(4){right:-22px}   /* Figma: шаг 4 — персонаж на x 227 */
 .step-card__char:not(.is-active){opacity:0}   /* персонаж меняется плавным кроссфейдом */
 /* остановка: когда карточка доходит до центра экрана, страница стоит, а скролл листает шаги (см. JS) */
 .step-pin,.step-pin__inner{position:relative}
@@ -323,7 +324,7 @@ html.is-step-lock body{touch-action:none}
 @keyframes text-in-back{from{opacity:0;transform:translateY(-10px)}}
 .step-card{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .step-card img,.choice img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
-.step-card .dots{position:absolute;left:21px;top:147px}
+.step-card .dots{position:absolute;left:21px;top:157px}
 </style>
 <section class="how" id="how" aria-labelledby="howTitle">
   <div class="section-head">
@@ -348,22 +349,23 @@ html.is-step-lock body{touch-action:none}
 .inside{padding:var(--space-56) var(--gutter) 0}
 .inside .section-head{margin-bottom:var(--space-24)}
 /* группа карточек 392×397 как в Figma: по центру, на узких экранах пропорционально уменьшается */
-.choice{position:relative;width:392px;height:397px;margin-left:calc(50% - 196px);transform-origin:top center;transform:scale(var(--k,1));margin-bottom:calc(397px * (var(--k,1) - 1))}
+/* ширина = ширина контента; карточки шириной (контент − 116), закрытая сдвинута на 116 — как в Figma на 392 */
+.choice{position:relative;width:var(--cw,392px);height:397px;margin-left:calc(50% - var(--cw,392px) / 2);transform-origin:top center;transform:scale(var(--k,1));margin-bottom:calc(397px * (var(--k,1) - 1))}
 .choice{touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.choice-card{position:absolute;left:0;top:0;width:276px;height:397px;border-radius:var(--radius-card);overflow:hidden;text-align:left;
+.choice-card{position:absolute;left:0;top:0;width:calc(var(--cw,392px) - 116px);height:397px;border-radius:var(--radius-card);overflow:hidden;text-align:left;
   transition:transform var(--dur-slow) var(--ease-out),clip-path var(--dur-slow) var(--ease-out),box-shadow var(--dur-slow) var(--ease-out),filter var(--dur-slow) var(--ease-out)}
 .choice-card.is-open{z-index:2;transform:none;clip-path:inset(0 0 0 0 round 24px);box-shadow:4px 4px 12px rgb(0 0 0 / .35);cursor:default}
 .choice-card.is-closed{z-index:1;transform:translateX(116px);clip-path:inset(24px 0 24px 0 round 24px)}
 .choice-card.is-closed:hover{filter:brightness(1.08)}
 .choice-card__bg{position:absolute;inset:0;background:var(--bg)}
-.choice-card__glow{position:absolute;width:174px;height:200px;left:47px;top:230px;border-radius:50%;background:var(--glow);filter:blur(90px);opacity:.9}
-.choice-card__char{position:absolute;left:2px;top:135px;width:272px;height:262px;object-fit:contain;transition:transform var(--dur-slow) var(--ease-out)}
+.choice-card__glow{position:absolute;width:174px;height:200px;left:calc(50% - 91px);top:230px;border-radius:50%;background:var(--glow);filter:blur(90px);opacity:.9}
+.choice-card__char{position:absolute;right:2px;top:135px;width:272px;height:262px;object-fit:contain;transition:transform var(--dur-slow) var(--ease-out)}
 .is-closed .choice-card__char{transform:translateX(var(--char-shift,40px))}
 .choice-card__copy{position:absolute;left:21px;top:21px;width:221px;transition:opacity var(--dur-base) var(--ease-out)}
 .choice-card__title{font:var(--type-card-title);letter-spacing:-.2px;margin:0 0 4px}
 .choice-card__desc{font:var(--type-body-m);margin:0;color:var(--desc)}
-.choice-card__label{position:absolute;left:176px;top:45px;font:700 14px/20px var(--font-display);letter-spacing:-.2px;opacity:0;transition:opacity var(--dur-base) var(--ease-out)}
-.choice-card__cta{position:absolute;left:136px;top:349px;height:36px;min-height:36px;width:125px;padding:0;gap:6px;font:500 14px/1 var(--font-body);text-transform:uppercase;transition:opacity var(--dur-base) var(--ease-out)}
+.choice-card__label{position:absolute;right:37px;top:45px;font:700 14px/20px var(--font-display);letter-spacing:-.2px;opacity:0;transition:opacity var(--dur-base) var(--ease-out)}
+.choice-card__cta{position:absolute;right:15px;top:349px;height:36px;min-height:36px;width:125px;padding:0;gap:6px;font:500 14px/1 var(--font-body);text-transform:uppercase;transition:opacity var(--dur-base) var(--ease-out)}
 .choice-card__cta svg{width:11px;height:11px}
 .is-closed .choice-card__copy,.is-closed .choice-card__cta{opacity:0;pointer-events:none}
 .is-closed .choice-card__label{opacity:1}
@@ -821,7 +823,8 @@ setStep(0);
   [document.getElementById('choice'), document.getElementById('stepCard')].forEach(el => {
     const host = el.parentElement;
     const fit = () => { const cs = getComputedStyle(host), w = host.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      el.style.setProperty('--k', Math.min(1, w / 392).toFixed(4)); };
+      /* шире 392 — тянем на всю ширину контента; уже — держим макет 392 и пропорционально ужимаем */
+      el.style.setProperty('--cw', Math.max(392, w) + 'px'); el.style.setProperty('--k', Math.min(1, w / 392).toFixed(4)); };
     new ResizeObserver(fit).observe(host); fit();
   });
 }
