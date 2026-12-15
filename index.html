@@ -758,11 +758,20 @@ setStep(0);
   const lock = () => {
     locked = true; acc = 0; lastStepAt = performance.now() - COOLDOWN + 200;
     gestureUsed = true;   /* свайп, который довёл до карточки, шаг не листает */
-    html.classList.add('is-step-lock');   /* сначала стоп (гасит инерцию), потом ставим карточку ровно по центру */
-    lockY = Math.round(scrollY + (cardC() - vc()));
-    window.scrollTo({ top: lockY, behavior: 'instant' });
+    lockY = Math.max(0, Math.round(scrollY + (cardC() - vc())));
+    /* «замораживаем» страницу ровно в этой точке: body фиксируем со сдвигом.
+       На iPhone это сразу гасит инерцию (scrollTo во время инерции Safari игнорирует — карточка «проскакивала») */
+    const b = document.body.style;
+    b.position = 'fixed'; b.top = -lockY + 'px'; b.left = '0'; b.right = '0'; b.width = '100%';
+    html.classList.add('is-step-lock');
   };
-  const unlock = () => { locked = false; html.classList.remove('is-step-lock'); prevC = cardC(); };
+  const unlock = () => {
+    locked = false;
+    const b = document.body.style; b.position = b.top = b.left = b.right = b.width = '';
+    html.classList.remove('is-step-lock');
+    window.scrollTo({ top: lockY, behavior: 'instant' });
+    prevC = cardC();
+  };
   const stepBy = dir => {
     const now = performance.now(); if (now - lastStepAt < COOLDOWN) return;
     const n = step + dir;
