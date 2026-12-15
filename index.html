@@ -793,9 +793,11 @@ setStep(0);
   dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
   card.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') go(step + (e.key === 'ArrowRight' ? 1 : -1)); });
   let sx = null, sy = null;
-  card.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
-  card.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 40 && Math.abs(e.clientX - sx) > Math.abs(e.clientY - sy)) go(step + (e.clientX < sx ? 1 : -1)); sx = null; });
-  card.addEventListener('pointercancel', () => { sx = null; });
+  const sEnd = (x, y) => { if (sx !== null && Math.abs(x - sx) > 30 && Math.abs(x - sx) > Math.abs(y - sy)) go(step + (x < sx ? 1 : -1)); sx = null; };
+  card.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  card.addEventListener('touchend', e => sEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY));
+  card.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { sx = e.clientX; sy = e.clientY; } });
+  card.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') sEnd(e.clientX, e.clientY); });
   prevC = cardC();
 }
 
@@ -819,15 +821,20 @@ function openCard(target) {
     c.querySelector('.choice-card__cta').tabIndex = open ? 0 : -1;
   });
 }
-/* свайп влево — открыть правую карточку (Top Sport Events), вправо — левую (Live Casino); нажатие на закрытую — тоже открывает */
+/* свайп влево или вправо — переключает на другую карточку; нажатие на закрытую — тоже открывает */
 {
   const box = document.getElementById('choice'); let x0 = null, y0 = null, swiped = false;
-  box.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; swiped = false; });
-  box.addEventListener('pointerup', e => {
-    if (x0 === null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { swiped = true; openCard(dx < 0 ? choiceCards[1] : choiceCards[0]); }
-  });
-  box.addEventListener('pointercancel', () => { x0 = null; });
+  const start = (x, y) => { x0 = x; y0 = y; swiped = false; };
+  const end = (x, y) => {
+    if (x0 === null) return; const dx = x - x0, dy = y - y0; x0 = null;
+    if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) { swiped = true; setTimeout(() => { swiped = false; }, 400); openCard(choiceCards.find(c => c.classList.contains('is-closed'))); }   /* свайп в любую сторону — показать другую карточку */
+  };
+  /* палец: touch-события (pointer на телефонах отменяется браузером), мышь: pointer */
+  box.addEventListener('touchstart', e => start(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  box.addEventListener('touchend', e => end(e.changedTouches[0].clientX, e.changedTouches[0].clientY));
+  box.addEventListener('touchcancel', () => { x0 = null; });
+  box.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') start(e.clientX, e.clientY); });
+  box.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') end(e.clientX, e.clientY); });
   box.addEventListener('click', e => { if (swiped) { swiped = false; e.preventDefault(); e.stopPropagation(); } }, true);
   box.querySelectorAll('img').forEach(im => im.draggable = false);
 }
