@@ -462,12 +462,18 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(fals
 /* ---------- Hero video: сначала грузится целиком, играет один раз и останавливается на последнем кадре ---------- */
 const video = document.getElementById('heroVideo');
 video.muted = true;
-if (!reduce) {
-  const tryPlay = () => video.play().catch(() => { ['touchstart', 'click', 'scroll'].forEach(ev => addEventListener(ev, () => video.play().catch(() => {}), { passive: true, once: true })); });
-  fetch('assets/video/hero.mp4').then(r => { if (!r.ok) throw 0; return r.blob(); })
-    .then(b => { video.src = URL.createObjectURL(b); })
-    .catch(() => { video.src = 'assets/video/hero.mp4'; });
-  video.addEventListener('canplaythrough', tryPlay, { once: true });
+{
+  /* Видео героя играет всегда (без звука, один раз до 8-й секунды).
+     iOS Safari не шлёт canplaythrough до первого play(), поэтому запускаем сразу
+     и повторяем на loadeddata/canplay; если автоплей заблокирован (режим энергосбережения) —
+     стартуем по первому касанию/скроллу. */
+  let started = false;
+  const tryPlay = () => { if (started) return; const p = video.play(); if (p) p.then(() => { started = true; }).catch(() => {}); };
+  ['touchstart', 'pointerdown', 'scroll', 'click'].forEach(ev => addEventListener(ev, tryPlay, { passive: true }));
+  video.setAttribute('autoplay', '');
+  video.src = 'assets/video/hero.mp4';
+  ['loadedmetadata', 'loadeddata', 'canplay'].forEach(ev => video.addEventListener(ev, tryPlay));
+  tryPlay();
   video.addEventListener('ended', () => { video.pause(); });
 }
 
