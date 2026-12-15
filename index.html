@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
 <title>Monesa — your gaming portfolio in one dashboard</title>
 <meta name="claude:search" content="Mobile landing page for Monesa, an e-wallet app that gathers balances, games, promotions and live odds from licensed casino and sportsbook accounts. Dark page with a hero, an animated phone carousel of app screens, an auto-playing how-it-works card, two switchable category cards, a security accordion and a footer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -749,6 +750,7 @@ setStep(0);
   const COOLDOWN = 480, WHEEL_T = 30, TOUCH_T = 34;
   let locked = false, acc = 0, lastStepAt = 0, ty = null, prevC = null, lockY = 0;
   let gestureUsed = false;   /* один свайп пальцем = одна карточка */
+  let touching = false;
   const vc = () => (innerHeight + 56) / 2;
   const cardC = () => { const r = card.getBoundingClientRect(); return r.top + r.height / 2; };
   const busy = () => document.getElementById('siteMenu').classList.contains('is-open') || document.getElementById('videoModal')?.classList.contains('is-open');
@@ -756,17 +758,17 @@ setStep(0);
     locked = true; acc = 0; lastStepAt = performance.now() - COOLDOWN + 200;
     gestureUsed = true;   /* свайп, который довёл до карточки, шаг не листает */
     lockY = Math.max(0, Math.round(scrollY + (cardC() - vc())));
-    /* «замораживаем» страницу ровно в этой точке: body фиксируем со сдвигом.
-       На iPhone это сразу гасит инерцию (scrollTo во время инерции Safari игнорирует — карточка «проскакивала») */
-    const b = document.body.style;
-    b.position = 'fixed'; b.top = -lockY + 'px'; b.left = '0'; b.right = '0'; b.width = '100%';
+    /* Страница остаётся прокручиваемой (иначе Safari выдвигает свою нижнюю панель — «чёрная полоса»).
+       Инерцию гасим на 2 кадра (overflow:hidden), ставим карточку ровно по центру и возвращаем прокрутку.
+       Дальше жесты пальцем не скроллят страницу: touch-action:none + preventDefault на touchmove. */
+    html.style.overflow = 'hidden';
+    window.scrollTo({ top: lockY, behavior: 'instant' });
+    requestAnimationFrame(() => requestAnimationFrame(() => { html.style.overflow = ''; window.scrollTo({ top: lockY, behavior: 'instant' }); }));
     html.classList.add('is-step-lock');
   };
   const unlock = () => {
     locked = false;
-    const b = document.body.style; b.position = b.top = b.left = b.right = b.width = '';
     html.classList.remove('is-step-lock');
-    window.scrollTo({ top: lockY, behavior: 'instant' });
     prevC = cardC();
   };
   const stepBy = dir => {
@@ -776,7 +778,7 @@ setStep(0);
     setStep(n, dir); lastStepAt = now;
   };
   addEventListener('scroll', () => {
-    if (locked) return;
+    if (locked) { if (Math.abs(scrollY - lockY) > 2 && !touching) window.scrollTo({ top: lockY, behavior: 'instant' }); return; }
     if (busy()) { prevC = null; return; }
     const c = cardC(), v = vc();
     if (prevC !== null) {
@@ -789,7 +791,9 @@ setStep(0);
     if (!locked) return; e.preventDefault();
     acc += e.deltaY; if (Math.abs(acc) >= WHEEL_T) { stepBy(Math.sign(acc)); acc = 0; }
   }, { passive: false });
-  addEventListener('touchstart', e => { ty = e.touches[0].clientY; gestureUsed = false; }, { passive: true });
+  addEventListener('touchstart', e => { ty = e.touches[0].clientY; gestureUsed = false; touching = true; }, { passive: true });
+  addEventListener('touchend', () => { touching = false; }, { passive: true });
+  addEventListener('touchcancel', () => { touching = false; }, { passive: true });
   addEventListener('touchmove', e => {
     if (!locked || ty === null) return; e.preventDefault();
     const dy = ty - e.touches[0].clientY;
