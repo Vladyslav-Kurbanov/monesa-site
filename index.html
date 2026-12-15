@@ -746,16 +746,17 @@ setStep(0);
 {
   const html = document.documentElement;
   const COOLDOWN = 480, WHEEL_T = 30, TOUCH_T = 34;
-  let locked = false, acc = 0, lastStepAt = 0, ty = null, prevC = null;
+  let locked = false, acc = 0, lastStepAt = 0, ty = null, prevC = null, lockY = 0;
   const vc = () => (innerHeight + 56) / 2;
   const cardC = () => { const r = card.getBoundingClientRect(); return r.top + r.height / 2; };
   const busy = () => document.getElementById('siteMenu').classList.contains('is-open') || document.getElementById('videoModal')?.classList.contains('is-open');
   const lock = () => {
     locked = true; acc = 0; lastStepAt = performance.now() - COOLDOWN + 200;
-    window.scrollTo({ top: scrollY + (cardC() - vc()), behavior: 'instant' });
-    html.classList.add('is-locked'); html.classList.add('is-step-lock');
+    lockY = Math.round(scrollY + (cardC() - vc()));
+    window.scrollTo({ top: lockY, behavior: 'instant' });
+    html.classList.add('is-step-lock');   /* overflow не трогаем: иначе ломается sticky у блока с телефоном выше */
   };
-  const unlock = () => { locked = false; html.classList.remove('is-step-lock'); if (!busy()) html.classList.remove('is-locked'); prevC = cardC(); };
+  const unlock = () => { locked = false; html.classList.remove('is-step-lock'); prevC = cardC(); };
   const stepBy = dir => {
     const now = performance.now(); if (now - lastStepAt < COOLDOWN) return;
     const n = step + dir;
@@ -763,7 +764,8 @@ setStep(0);
     setStep(n, dir); lastStepAt = now;
   };
   addEventListener('scroll', () => {
-    if (locked || busy()) { prevC = null; return; }
+    if (locked) { if (Math.abs(scrollY - lockY) > 1) window.scrollTo({ top: lockY, behavior: 'instant' }); return; }   /* гасим инерцию */
+    if (busy()) { prevC = null; return; }
     const c = cardC(), v = vc();
     if (prevC !== null) {
       if (prevC > v && c <= v && step < steps.length - 1) lock();          /* едем вниз — встали на карточке */
