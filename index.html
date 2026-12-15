@@ -198,7 +198,7 @@ a{color:inherit;text-decoration:none}
 /* фон за телефоном — статичная картинка из Figma (свечение + искры, слой Lighten), без анимации */
 .glow{position:absolute;left:0;right:0;top:var(--glow-top,40%);height:var(--glow-h,350px);pointer-events:none;z-index:0;overflow:hidden;
   -webkit-mask:linear-gradient(180deg,transparent 0%,#000 14%);mask:linear-gradient(180deg,transparent 0%,#000 14%)}
-.glow__img{position:absolute;top:0;left:50%;height:100%;width:max(100%,calc(var(--glow-h,350px) * 440 / 350));max-width:none;object-fit:cover;transform:translateX(calc(-50% + var(--glow-dx,0px)))}
+.glow__img{position:absolute;top:0;left:50%;height:100%;width:max(calc(100% + 2 * var(--glow-pad,0px) + 2px),calc(var(--glow-h,350px) * 440 / 350));max-width:none;object-fit:cover;transform:translateX(calc(-50% + var(--glow-dx,0px)))}
 /* слайды */
 .slides{position:relative;z-index:1;flex:1;min-height:0;overflow:hidden}
 .slides__track{display:flex;height:100%;transition:transform 750ms var(--ease-out)}
@@ -681,7 +681,9 @@ track.addEventListener('pointerup', e => { if (swX === null) return; const dx = 
     const r = ph.getBoundingClientRect(), ri = inner.getBoundingClientRect(), k = r.height / 520;
     glow.style.setProperty('--glow-top', (r.top - ri.top + 115 * k) + 'px');
     glow.style.setProperty('--glow-h', (350 * k) + 'px');
-    glow.style.setProperty('--glow-dx', ((r.left + r.width / 2) - (ri.left + ri.width / 2) - (196 - 220) * k) + 'px');
+    const dx = (r.left + r.width / 2) - (ri.left + ri.width / 2) - (196 - 220) * k;
+    glow.style.setProperty('--glow-dx', dx + 'px');
+    glow.style.setProperty('--glow-pad', Math.abs(dx) + 'px');   /* картинка шире на величину сдвига — фон доходит до обоих краёв */
   };
   new ResizeObserver(place).observe(inner); addEventListener('resize', place); place();
 }
