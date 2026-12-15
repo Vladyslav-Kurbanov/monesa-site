@@ -152,6 +152,9 @@ html.is-locked,html.is-locked body{overflow:hidden}
 /* overflow у html НЕ трогаем: на iPhone Safari тогда перестаёт дорисовывать низ экрана (под свёрнутой панелью) — была чёрная полоса.
    Для остановки достаточно «замороженного» body (position:fixed в JS) */
 html.is-step-lock{overscroll-behavior:none}
+/* телефоны: инерцию останавливает сам браузер (scroll-snap), скрипт прокрутку не трогает — без дрожания */
+html.step-snap{scroll-snap-type:y proximity;scroll-padding-top:56px}
+html.step-snap #stepCard{scroll-snap-align:center;scroll-snap-stop:always}
 html.is-step-lock body{touch-action:none}
 /* на телефоне фон документа = фон страницы: никаких чёрных полос по краям при смене высоты экрана */
 @media (max-width:480px){html,body{background:var(--color-bg-ink)}}
@@ -754,21 +757,24 @@ setStep(0);
   const vc = () => (innerHeight + 56) / 2;
   const cardC = () => { const r = card.getBoundingClientRect(); return r.top + r.height / 2; };
   const busy = () => document.getElementById('siteMenu').classList.contains('is-open') || document.getElementById('videoModal')?.classList.contains('is-open');
+  /* телефон/планшет: прокрутку страницы скриптом НЕ двигаем (это и давало дрожание) */
+  const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches;
+  let settleT = 0, crossed = false, released = false;
   const lock = () => {
     locked = true; acc = 0; lastStepAt = performance.now() - COOLDOWN + 200;
     gestureUsed = true;   /* свайп, который довёл до карточки, шаг не листает */
-    lockY = Math.max(0, Math.round(scrollY + (cardC() - vc())));
-    /* Страница остаётся прокручиваемой (иначе Safari выдвигает свою нижнюю панель — «чёрная полоса»).
-       Инерцию гасим на 2 кадра (overflow:hidden), ставим карточку ровно по центру и возвращаем прокрутку.
-       Дальше жесты пальцем не скроллят страницу: touch-action:none + preventDefault на touchmove. */
-    html.style.overflow = 'hidden';
-    window.scrollTo({ top: lockY, behavior: 'instant' });
-    requestAnimationFrame(() => requestAnimationFrame(() => { html.style.overflow = ''; window.scrollTo({ top: lockY, behavior: 'instant' }); }));
+    crossed = false;
+    if (!TOUCH) {   /* десктоп: как было — ставим карточку ровно по центру */
+      lockY = Math.max(0, Math.round(scrollY + (cardC() - vc())));
+      html.style.overflow = 'hidden';
+      window.scrollTo({ top: lockY, behavior: 'instant' });
+      requestAnimationFrame(() => requestAnimationFrame(() => { html.style.overflow = ''; window.scrollTo({ top: lockY, behavior: 'instant' }); }));
+    }
     html.classList.add('is-step-lock');
   };
   const unlock = () => {
-    locked = false;
-    html.classList.remove('is-step-lock');
+    locked = false; released = true;
+    html.classList.remove('is-step-lock', 'step-snap');
     prevC = cardC();
   };
   const stepBy = dir => {
@@ -777,23 +783,42 @@ setStep(0);
     if (n < 0 || n >= steps.length) { unlock(); return; }
     setStep(n, dir); lastStepAt = now;
   };
+  /* прокрутка остановилась (палец отпущен, инерция закончилась) */
+  const onSettle = () => {
+    if (locked || touching || busy() || released) return;
+    const d = cardC() - vc();
+    if (Math.abs(d) <= 40) { lock(); return; }   /* браузер остановил на карточке */
+    /* браузер не остановил инерцию на карточке — один раз плавно возвращаем (уже после остановки, без борьбы) */
+    if (crossed && Math.abs(d) < innerHeight * 0.7) { crossed = false; window.scrollTo({ top: scrollY + d, behavior: 'smooth' }); }
+  };
   addEventListener('scroll', () => {
-    if (locked) { if (Math.abs(scrollY - lockY) > 2 && !touching) window.scrollTo({ top: lockY, behavior: 'instant' }); return; }
+    if (locked) { if (!TOUCH && Math.abs(scrollY - lockY) > 2) window.scrollTo({ top: lockY, behavior: 'instant' }); return; }
     if (busy()) { prevC = null; return; }
     const c = cardC(), v = vc();
-    if (prevC !== null) {
-      if (prevC > v && c <= v && step < steps.length - 1) lock();          /* едем вниз — встали на карточке */
-      else if (prevC < v && c >= v && step > 0) lock();                    /* едем вверх — тоже встали */
+    const want = (c > v && step < steps.length - 1) || (c < v && step > 0);
+    if (Math.abs(c - v) > innerHeight * 0.6) {   /* карточка ушла с экрана — снова готовы остановиться */
+      released = false;
+      if (TOUCH) html.classList.toggle('step-snap', want);
+    }
+    if (prevC !== null && !released) {
+      const down = prevC > v && c <= v && step < steps.length - 1;
+      const up = prevC < v && c >= v && step > 0;
+      if (down || up) {
+        if (!TOUCH) lock();
+        else crossed = true;   /* телефон: браузер сам остановит на карточке (snap), лочим после остановки */
+      }
     }
     prevC = cardC();
+    if (TOUCH) { clearTimeout(settleT); settleT = setTimeout(onSettle, 120); }
   }, { passive: true });
   addEventListener('wheel', e => {
     if (!locked) return; e.preventDefault();
     acc += e.deltaY; if (Math.abs(acc) >= WHEEL_T) { stepBy(Math.sign(acc)); acc = 0; }
   }, { passive: false });
   addEventListener('touchstart', e => { ty = e.touches[0].clientY; gestureUsed = false; touching = true; }, { passive: true });
-  addEventListener('touchend', () => { touching = false; }, { passive: true });
-  addEventListener('touchcancel', () => { touching = false; }, { passive: true });
+  const tEnd = () => { touching = false; if (TOUCH) { clearTimeout(settleT); settleT = setTimeout(onSettle, 120); } };
+  addEventListener('touchend', tEnd, { passive: true });
+  addEventListener('touchcancel', tEnd, { passive: true });
   addEventListener('touchmove', e => {
     if (!locked || ty === null) return; e.preventDefault();
     const dy = ty - e.touches[0].clientY;
@@ -823,6 +848,7 @@ setStep(0);
     go(step + (wx > 0 ? 1 : -1)); wx = 0; wLast = now;
   }, { passive: false });
   prevC = cardC();
+  if (TOUCH && cardC() > vc()) html.classList.add('step-snap');
 }
 
 /* ---------- What's inside: выбор карточки ---------- */
