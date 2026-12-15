@@ -681,7 +681,9 @@ track.addEventListener('pointerup', e => { if (swX === null) return; const dx = 
     const r = ph.getBoundingClientRect(), ri = inner.getBoundingClientRect(), k = r.height / 520;
     glow.style.setProperty('--glow-top', (r.top - ri.top + 115 * k) + 'px');
     glow.style.setProperty('--glow-h', (350 * k) + 'px');
-    const dx = (r.left + r.width / 2) - (ri.left + ri.width / 2) - (196 - 220) * k;
+    /* по горизонтали — относительно своего слайда (а не экрана): иначе на 2–5 слайде телефон «за экраном» и фон уезжал */
+    const rs = ph.closest('.slide').getBoundingClientRect();
+    const dx = (r.left + r.width / 2) - (rs.left + rs.width / 2) - (196 - 220) * k;
     glow.style.setProperty('--glow-dx', dx + 'px');
     glow.style.setProperty('--glow-pad', Math.abs(dx) + 'px');   /* картинка шире на величину сдвига — фон доходит до обоих краёв */
   };
