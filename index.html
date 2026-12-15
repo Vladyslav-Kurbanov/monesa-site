@@ -804,6 +804,14 @@ setStep(0);
   card.addEventListener('touchend', e => sEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY));
   card.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { sx = e.clientX; sy = e.clientY; } });
   card.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') sEnd(e.clientX, e.clientY); });
+  let wx = 0, wLast = 0;   /* трекпад: два пальца вбок */
+  card.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault(); e.stopPropagation();
+    const now = performance.now(); if (now - wLast < 650) return;
+    wx += e.deltaX; if (Math.abs(wx) < 40) return;
+    go(step + (wx > 0 ? 1 : -1)); wx = 0; wLast = now;
+  }, { passive: false });
   prevC = cardC();
 }
 
@@ -842,6 +850,15 @@ function openCard(target) {
   box.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') start(e.clientX, e.clientY); });
   box.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') end(e.clientX, e.clientY); });
   box.addEventListener('click', e => { if (swiped) { swiped = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  /* трекпад (два пальца вбок) и горизонтальное колесо мыши — тоже листают */
+  let wx = 0, wLast = 0;
+  box.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;          /* вертикальный скролл — пропускаем странице */
+    e.preventDefault();                                             /* не даём браузеру уйти «назад» */
+    const now = performance.now(); if (now - wLast < 650) return;
+    wx += e.deltaX; if (Math.abs(wx) < 40) return;
+    wx = 0; wLast = now; openCard(choiceCards.find(c => c.classList.contains('is-closed')));
+  }, { passive: false });
   box.querySelectorAll('img').forEach(im => im.draggable = false);
 }
 choiceCards.forEach(c => {
