@@ -173,8 +173,8 @@ a{color:inherit;text-decoration:none}
 
 <!-- ============ ORGANISM: Core features (pinned, scroll-driven phone scenes) ============ -->
 <style>
-.features{position:relative;padding:var(--space-32) 0 0}
-.features .section-head{padding:0 var(--gutter);margin-bottom:var(--space-16)}
+.features{position:relative;padding:var(--space-40) 0 0}
+.features .section-head{padding:0 var(--gutter);gap:var(--space-16);margin-bottom:var(--space-32)}
 .section-head{display:grid;gap:var(--space-8);margin-bottom:var(--space-40)}
 .section-head .heading-h2{max-width:260px}
 /* pin: высота = длина прокрутки, внутри sticky-сцена */
@@ -262,8 +262,8 @@ a{color:inherit;text-decoration:none}
 
 <!-- ============ ORGANISM: How it works (Main_card) ============ -->
 <style>
-.how{padding:var(--space-32) var(--gutter) 0}
-.how .section-head{gap:var(--space-16);margin-bottom:var(--space-8)}
+.how{padding:var(--space-40) var(--gutter) 0}
+.how .section-head{gap:var(--space-16);margin-bottom:var(--space-12)}
 .step-card{position:relative;height:174px;outline:none}
 .step-card__surface{position:absolute;inset:14px 0 0;border-radius:var(--radius-card);background:var(--color-glass-fill);overflow:hidden}
 .step-card__surface.glass{position:absolute}
@@ -300,9 +300,10 @@ a{color:inherit;text-decoration:none}
 
 <!-- ============ ORGANISM: What's inside (Top Sport Events / Live Casino) ============ -->
 <style>
-.inside{padding:var(--space-16) var(--gutter) 0}
-.inside .section-head{margin-bottom:var(--space-16)}
-.choice{position:relative;height:397px}
+.inside{padding:var(--space-40) var(--gutter) 0}
+.inside .section-head{margin-bottom:var(--space-20)}
+/* группа карточек 392×397 как в Figma: по центру, на узких экранах пропорционально уменьшается */
+.choice{position:relative;width:392px;height:397px;margin-left:calc(50% - 196px);transform-origin:top center;transform:scale(var(--k,1));margin-bottom:calc(397px * (var(--k,1) - 1))}
 .choice-card{position:absolute;left:0;top:0;width:276px;height:397px;border-radius:var(--radius-card);overflow:hidden;text-align:left;
   transition:transform var(--dur-slow) var(--ease-out),clip-path var(--dur-slow) var(--ease-out),box-shadow var(--dur-slow) var(--ease-out),filter var(--dur-slow) var(--ease-out)}
 .choice-card.is-open{z-index:2;transform:none;clip-path:inset(0 0 0 0 round 24px);box-shadow:4px 4px 12px rgb(0 0 0 / .35);cursor:default}
@@ -345,7 +346,7 @@ a{color:inherit;text-decoration:none}
 
 <!-- ============ ORGANISM: Security (Accordion + Contact card) ============ -->
 <style>
-.security{padding:var(--space-32) var(--gutter) 0}
+.security{padding:var(--space-40) var(--gutter) 0}
 .security .section-head{gap:var(--space-16);margin-bottom:var(--space-16)}
 .security .heading-h2{max-width:342px}
 .accordion{padding:var(--space-4) var(--space-16)}
@@ -362,7 +363,7 @@ a{color:inherit;text-decoration:none}
 .accordion__item.is-open .accordion__panel{grid-template-rows:1fr}
 .accordion__panel>div{overflow:hidden}
 .accordion__panel p{margin:0;padding:0 0 var(--space-16);font:var(--type-body-m);color:var(--color-text-muted)}
-.contact{margin-top:var(--space-16);padding:var(--space-20);border-radius:var(--radius-xl);display:grid;gap:var(--space-12)}
+.contact{margin-top:var(--space-32);padding:var(--space-20);border-radius:var(--radius-xl);display:grid;gap:var(--space-12)}
 .contact__row{display:flex;align-items:center;gap:var(--space-12)}
 .contact__row img{width:102px;height:97px;flex:none}
 .contact__title{font:700 20px/26px var(--font-display);letter-spacing:-.3px;margin:0 0 4px}
@@ -386,7 +387,7 @@ a{color:inherit;text-decoration:none}
 
 <!-- ============ ORGANISM: Licensed operators ============ -->
 <style>
-.operators{padding:var(--space-32) var(--gutter) 0}
+.operators{padding:var(--space-40) var(--gutter) 0}
 .operators .eyebrow{margin-bottom:var(--space-16)}
 .operators__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8)}
 .operators__grid img{width:100%;height:auto;aspect-ratio:191/87;border-radius:13px}
@@ -419,7 +420,7 @@ a{color:inherit;text-decoration:none}
 
 <!-- ============ ORGANISM: Footer ============ -->
 <style>
-.footer{padding:var(--space-32) var(--gutter) var(--space-48);display:grid;gap:var(--space-16)}
+.footer{padding:var(--space-40) var(--gutter) var(--space-48);display:grid;gap:var(--space-16)}
 .brand{display:flex;align-items:center;gap:var(--space-12)}
 .brand__tile{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--radius-sm);background:var(--color-glass-fill-strong)}
 .brand__tile img{width:44px;height:22px}
@@ -741,6 +742,12 @@ setStep(0);
 }
 
 /* ---------- What's inside: выбор карточки ---------- */
+{
+  const ch = document.getElementById('choice'), host = ch.parentElement;
+  const fit = () => { const w = host.clientWidth - parseFloat(getComputedStyle(host).paddingLeft) - parseFloat(getComputedStyle(host).paddingRight);
+    ch.style.setProperty('--k', Math.min(1, w / 392).toFixed(4)); };
+  new ResizeObserver(fit).observe(host); fit();
+}
 const choiceCards = [...document.querySelectorAll('.choice-card')];
 function openCard(target) {
   choiceCards.forEach(c => {
