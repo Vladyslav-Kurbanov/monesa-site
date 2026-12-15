@@ -152,6 +152,10 @@ a{color:inherit;text-decoration:none}
   transition:opacity 450ms var(--ease-out) 200ms,transform 550ms var(--ease-out) 200ms}
 .menu__cta svg{width:24px;height:24px}
 html.is-locked,html.is-locked body{overflow:hidden}
+/* остановка на карточках How it works: блокируем скролл только у html (body не трогаем — иначе ломается sticky выше);
+   это гасит и инерцию на iPhone, без «дрожания» */
+html.is-step-lock{overflow:hidden;overscroll-behavior:none}
+html.is-step-lock body{touch-action:none}
 </style>
 <header class="header">
   <div class="header__inner">
@@ -747,14 +751,16 @@ setStep(0);
   const html = document.documentElement;
   const COOLDOWN = 480, WHEEL_T = 30, TOUCH_T = 34;
   let locked = false, acc = 0, lastStepAt = 0, ty = null, prevC = null, lockY = 0;
+  let gestureUsed = false;   /* один свайп пальцем = одна карточка */
   const vc = () => (innerHeight + 56) / 2;
   const cardC = () => { const r = card.getBoundingClientRect(); return r.top + r.height / 2; };
   const busy = () => document.getElementById('siteMenu').classList.contains('is-open') || document.getElementById('videoModal')?.classList.contains('is-open');
   const lock = () => {
     locked = true; acc = 0; lastStepAt = performance.now() - COOLDOWN + 200;
+    gestureUsed = true;   /* свайп, который довёл до карточки, шаг не листает */
+    html.classList.add('is-step-lock');   /* сначала стоп (гасит инерцию), потом ставим карточку ровно по центру */
     lockY = Math.round(scrollY + (cardC() - vc()));
     window.scrollTo({ top: lockY, behavior: 'instant' });
-    html.classList.add('is-step-lock');   /* overflow не трогаем: иначе ломается sticky у блока с телефоном выше */
   };
   const unlock = () => { locked = false; html.classList.remove('is-step-lock'); prevC = cardC(); };
   const stepBy = dir => {
@@ -764,7 +770,7 @@ setStep(0);
     setStep(n, dir); lastStepAt = now;
   };
   addEventListener('scroll', () => {
-    if (locked) { if (Math.abs(scrollY - lockY) > 1) window.scrollTo({ top: lockY, behavior: 'instant' }); return; }   /* гасим инерцию */
+    if (locked) return;
     if (busy()) { prevC = null; return; }
     const c = cardC(), v = vc();
     if (prevC !== null) {
@@ -777,11 +783,11 @@ setStep(0);
     if (!locked) return; e.preventDefault();
     acc += e.deltaY; if (Math.abs(acc) >= WHEEL_T) { stepBy(Math.sign(acc)); acc = 0; }
   }, { passive: false });
-  addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchstart', e => { ty = e.touches[0].clientY; gestureUsed = false; }, { passive: true });
   addEventListener('touchmove', e => {
     if (!locked || ty === null) return; e.preventDefault();
     const dy = ty - e.touches[0].clientY;
-    if (Math.abs(dy) >= TOUCH_T) { stepBy(Math.sign(dy)); ty = e.touches[0].clientY; }
+    if (!gestureUsed && Math.abs(dy) >= TOUCH_T) { gestureUsed = true; lastStepAt = 0; stepBy(Math.sign(dy)); }
   }, { passive: false });
   addEventListener('keydown', e => {
     if (!locked) return;
