@@ -148,8 +148,12 @@ a{color:inherit;text-decoration:none}
 html.is-locked,html.is-locked body{overflow:hidden}
 /* остановка на карточках How it works: блокируем скролл только у html (body не трогаем — иначе ломается sticky выше);
    это гасит и инерцию на iPhone, без «дрожания» */
-html.is-step-lock{overflow:hidden;overscroll-behavior:none}
+/* overflow у html НЕ трогаем: на iPhone Safari тогда перестаёт дорисовывать низ экрана (под свёрнутой панелью) — была чёрная полоса.
+   Для остановки достаточно «замороженного» body (position:fixed в JS) */
+html.is-step-lock{overscroll-behavior:none}
 html.is-step-lock body{touch-action:none}
+/* на телефоне фон документа = фон страницы: никаких чёрных полос по краям при смене высоты экрана */
+@media (max-width:480px){html,body{background:var(--color-bg-ink)}}
 </style>
 <header class="header">
   <div class="header__inner">
