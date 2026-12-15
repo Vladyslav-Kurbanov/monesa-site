@@ -191,7 +191,7 @@ a{color:inherit;text-decoration:none}
 .slide{flex:0 0 100%;height:100%;display:flex;flex-direction:column;padding:0 var(--gutter)}
 .slide__text{min-height:96px;transition:opacity var(--dur-base) var(--ease-out),transform var(--dur-base) var(--ease-out)}
 .slide:not(.is-active) .slide__text{opacity:0;transform:translateY(8px)}
-.slide__title{font:var(--type-h3);letter-spacing:-.3px;margin:0 0 var(--space-8)}
+.slide__title{font:var(--type-h3);letter-spacing:-.3px;margin:0 0 var(--space-12)}
 .slide__desc{font:var(--type-body-l);color:var(--color-text-muted);margin:0;max-width:342px}
 .slide__art{flex:1;min-height:0;display:grid;place-items:center;padding:var(--space-16) 0 var(--space-24);transition:opacity 600ms var(--ease-out)}
 .slide:not(.is-active) .slide__art{opacity:.25}
@@ -264,11 +264,13 @@ a{color:inherit;text-decoration:none}
 <style>
 .how{padding:var(--space-40) var(--gutter) 0}
 .how .section-head{gap:var(--space-16);margin-bottom:var(--space-12)}
-.step-card{position:relative;height:174px;outline:none}
+/* карточка 392×174 как в Figma (текст 232 слева, персонаж справа): по центру, на узких экранах пропорционально уменьшается */
+.step-card{position:relative;width:392px;height:174px;outline:none;margin-left:calc(50% - 196px);transform-origin:top center;transform:scale(var(--k,1));margin-bottom:calc(174px * (var(--k,1) - 1))}
 .step-card__surface{position:absolute;inset:14px 0 0;border-radius:var(--radius-card);background:var(--color-glass-fill);overflow:hidden}
 .step-card__surface.glass{position:absolute}
 .step-card__bg{position:absolute;right:0;top:.5px;width:251px;height:159px;object-fit:cover;transition:opacity 600ms var(--ease-out),transform 650ms cubic-bezier(.3,.7,.2,1)}
 .step-card__char{position:absolute;right:0;top:0;width:179px;height:173px;object-fit:contain;object-position:right bottom;border-radius:0 0 24px 0;transition:opacity 600ms var(--ease-out),transform 700ms var(--ease-out)}
+#stepChars .step-card__char:nth-child(4){right:-15px}   /* Figma: шаг 4 — персонаж на x 228 */
 .step-card__char:not(.is-active),.step-card__bg:not(.is-active){opacity:0;transform:translateX(70px)}
 .step-card__char.is-prev,.step-card__bg.is-prev{transform:translateX(-90px)}
 .step-card__badge{position:absolute;left:21px;top:33px}
@@ -301,7 +303,7 @@ a{color:inherit;text-decoration:none}
 <!-- ============ ORGANISM: What's inside (Top Sport Events / Live Casino) ============ -->
 <style>
 .inside{padding:var(--space-40) var(--gutter) 0}
-.inside .section-head{margin-bottom:var(--space-20)}
+.inside .section-head{margin-bottom:var(--space-24)}
 /* группа карточек 392×397 как в Figma: по центру, на узких экранах пропорционально уменьшается */
 .choice{position:relative;width:392px;height:397px;margin-left:calc(50% - 196px);transform-origin:top center;transform:scale(var(--k,1));margin-bottom:calc(397px * (var(--k,1) - 1))}
 .choice-card{position:absolute;left:0;top:0;width:276px;height:397px;border-radius:var(--radius-card);overflow:hidden;text-align:left;
@@ -347,7 +349,7 @@ a{color:inherit;text-decoration:none}
 <!-- ============ ORGANISM: Security (Accordion + Contact card) ============ -->
 <style>
 .security{padding:var(--space-40) var(--gutter) 0}
-.security .section-head{gap:var(--space-16);margin-bottom:var(--space-16)}
+.security .section-head{gap:var(--space-16);margin-bottom:var(--space-24)}
 .security .heading-h2{max-width:342px}
 .accordion{padding:var(--space-4) var(--space-16)}
 .accordion__item+.accordion__item{border-top:1px solid rgb(255 255 255 / .045)}
@@ -743,10 +745,13 @@ setStep(0);
 
 /* ---------- What's inside: выбор карточки ---------- */
 {
-  const ch = document.getElementById('choice'), host = ch.parentElement;
-  const fit = () => { const w = host.clientWidth - parseFloat(getComputedStyle(host).paddingLeft) - parseFloat(getComputedStyle(host).paddingRight);
-    ch.style.setProperty('--k', Math.min(1, w / 392).toFixed(4)); };
-  new ResizeObserver(fit).observe(host); fit();
+  /* блоки шириной 392 из Figma (карточки What's Inside и How it works) вписываем в ширину контента */
+  [document.getElementById('choice'), document.getElementById('stepCard')].forEach(el => {
+    const host = el.parentElement;
+    const fit = () => { const cs = getComputedStyle(host), w = host.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      el.style.setProperty('--k', Math.min(1, w / 392).toFixed(4)); };
+    new ResizeObserver(fit).observe(host); fit();
+  });
 }
 const choiceCards = [...document.querySelectorAll('.choice-card')];
 function openCard(target) {
